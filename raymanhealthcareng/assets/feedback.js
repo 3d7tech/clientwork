@@ -9,7 +9,7 @@
 const FEEDBACK_CONFIG = Object.assign({
   FEEDBACK_API: "",                     // Cloudflare Worker URL, e.g. https://rayman-feedback.<you>.workers.dev
   GITHUB_REPO: "3d7tech/clientwork",
-  GITHUB_BRANCH: "main",                // branch the relay commits to (used for the "View feedback.json" link)
+  GITHUB_BRANCH: "claude/friendly-cannon-xjhe6e", // branch the relay commits to (the one GitHub Pages serves)
   FEEDBACK_PATH: "raymanhealthcareng/feedback/feedback.json",
 }, window.RH_FEEDBACK_CONFIG || {}); // optional override, used for testing
 

@@ -17,23 +17,18 @@ Every page has a **💬 Feedback** button (bottom right). Reviewers can comment 
 
 Comments are always kept in the reviewer's browser too. If the relay can't be reached, they upload automatically on the reviewer's next visit.
 
-### Setting up repository saving (about 10 minutes, one time)
-A static site can't write to GitHub on its own: that needs a token, and a token in a public page would let anyone take control of the repo. A small free **Cloudflare Worker** ([`feedback-relay/worker.js`](feedback-relay/worker.js)) holds the token privately and commits comments for the site.
+### Setting up repository saving (about 5 minutes, one time)
+A static site can't write to GitHub on its own: that needs a token, and a token in a public page would let anyone take control of the repo. A small free **Cloudflare Worker** ([`feedback-relay/worker.js`](feedback-relay/worker.js)) holds the token privately and commits comments for the site. The repo, branch (`claude/friendly-cannon-xjhe6e`, which GitHub Pages serves), file path and allowed site are built into the relay, so the token is the only setting to add.
 
-1. **Create a GitHub token.** GitHub → Settings → Developer settings → Fine-grained tokens → Generate new token.
-   - Repository access: **Only select repositories** → `3d7tech/clientwork`
-   - Permissions: **Contents: Read and write** (nothing else)
-   - If `3d7tech` is an organisation, an owner may need to approve the token.
-2. **Create the Worker.** In the [Cloudflare dashboard](https://dash.cloudflare.com/) (free account), go to Workers & Pages → Create → Create Worker → name it `rayman-feedback` → Deploy → Edit code. Replace the code with `feedback-relay/worker.js` and click Deploy.
-3. **Add the settings.** Worker → Settings → Variables and Secrets:
-   | Name | Type | Value |
-   |---|---|---|
-   | `GITHUB_TOKEN` | **Secret** | the token from step 1 |
-   | `GITHUB_REPO` | Text | `3d7tech/clientwork` |
-   | `GITHUB_BRANCH` | Text | the branch GitHub Pages serves from (e.g. `main`) |
-   | `FEEDBACK_PATH` | Text | `raymanhealthcareng/feedback/feedback.json` |
-   | `ALLOWED_ORIGINS` | Text | `https://3d7tech.github.io` |
-4. **Connect the site.** Copy the Worker URL (e.g. `https://rayman-feedback.<you>.workers.dev`) into `FEEDBACK_API` in `assets/feedback.js`, and set `GITHUB_BRANCH` there to the same branch. Commit and push.
+1. **Create a GitHub token.** GitHub → Settings → Developer settings → Personal access tokens → **Fine-grained tokens** → Generate new token.
+   - Name: `rayman-feedback-relay`. Expiration: e.g. 90 days.
+   - Resource owner: **3d7tech**. Repository access: **Only select repositories** → `clientwork`.
+   - Permissions → Repository → **Contents: Read and write** (nothing else).
+   - Generate, then copy the token (it starts `github_pat_`). If an organisation owner must approve it, approve it under the org's Settings → Personal access tokens → Pending requests.
+2. **Create the Worker.** [dash.cloudflare.com](https://dash.cloudflare.com/) (free account) → **Workers & Pages** → **Create** → **Create Worker** (Start with Hello World) → name it `rayman-feedback` → **Deploy** → **Edit code**. Replace all the code with [`feedback-relay/worker.js`](feedback-relay/worker.js) → **Deploy**.
+3. **Add the token.** Worker → **Settings** → **Variables and Secrets** → **Add** → Type **Secret**, Name `GITHUB_TOKEN`, Value = the token → **Deploy**.
+4. **Check it.** Open the Worker URL (e.g. `https://rayman-feedback.<you>.workers.dev`). You should see `{"ok":true,"items":[]}`. An error message there says what's wrong with the token.
+5. **Connect the site.** Paste the Worker URL into `FEEDBACK_API` in `assets/feedback.js`, then commit and push.
 
 Each comment becomes a small commit by the token's owner, so expect frequent "Mockup feedback: …" commits on that branch while reviews are active. Anyone with the mockup link can post comments (they are validated and size-limited), so only share the link with reviewers.
 

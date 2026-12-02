@@ -8,13 +8,18 @@
  *   GET  /  -> { ok, items: [...] }       current feedback list
  *   POST /  -> { action: "upsert" | "delete", items: [...] }
  *
- * Settings (Worker > Settings > Variables and Secrets):
- *   GITHUB_TOKEN     (Secret)  fine-grained token: only this repo, "Contents: Read and write"
- *   GITHUB_REPO      e.g. 3d7tech/clientwork
- *   GITHUB_BRANCH    branch to commit to, e.g. main
- *   FEEDBACK_PATH    e.g. raymanhealthcareng/feedback/feedback.json
- *   ALLOWED_ORIGINS  comma-separated, e.g. https://3d7tech.github.io   (use * only while testing)
+ * The only setting you must add (Worker > Settings > Variables and Secrets):
+ *   GITHUB_TOKEN  (type: Secret)  fine-grained token, only 3d7tech/clientwork, "Contents: Read and write"
+ *
+ * Everything else defaults to the values in DEFAULTS below and can be overridden with
+ * Worker variables of the same name if the repo, branch or site address changes.
  */
+const DEFAULTS = {
+  GITHUB_REPO: "3d7tech/clientwork",
+  GITHUB_BRANCH: "claude/friendly-cannon-xjhe6e", // the branch GitHub Pages serves
+  FEEDBACK_PATH: "raymanhealthcareng/feedback/feedback.json",
+  ALLOWED_ORIGINS: "https://3d7tech.github.io",
+};
 
 const TYPES = ["General", "Content / wording", "Design / layout", "Images", "Feature request", "Bug / broken link", "Question"];
 const PRIORITIES = ["Low", "Medium", "High"];
@@ -22,7 +27,8 @@ const STATUSES = ["Open", "In progress", "Resolved"];
 const MAX_ITEMS = 3000;
 
 export default {
-  async fetch(req, env) {
+  async fetch(req, rawEnv) {
+    const env = { ...DEFAULTS, ...rawEnv };
     const origin = req.headers.get("Origin") || "";
     const allowed = (env.ALLOWED_ORIGINS || "*").split(",").map((s) => s.trim()).filter(Boolean);
     const anyOrigin = allowed.includes("*");
@@ -36,7 +42,7 @@ export default {
 
     if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
     try {
-      if (!env.GITHUB_TOKEN || !env.GITHUB_REPO || !env.FEEDBACK_PATH) return reply({ ok: false, error: "Relay not configured" }, 500);
+      if (!env.GITHUB_TOKEN) return reply({ ok: false, error: "GITHUB_TOKEN secret is not set on the Worker" }, 500);
 
       if (req.method === "GET") {
         const { items } = await readFile(env);
@@ -124,6 +130,8 @@ async function readFile(env) {
   const ref = env.GITHUB_BRANCH ? `?ref=${encodeURIComponent(env.GITHUB_BRANCH)}` : "";
   const res = await gh(env, env.FEEDBACK_PATH + ref, { headers: { "Cache-Control": "no-cache" } });
   if (res.status === 404) return { items: [], sha: undefined };
+  if (res.status === 401) throw new Error("GitHub rejected the token (401): check GITHUB_TOKEN");
+  if (res.status === 403) throw new Error("GitHub refused access (403): the token needs Contents read/write on " + env.GITHUB_REPO);
   if (!res.ok) throw new Error("GitHub read failed (" + res.status + ")");
   const data = await res.json();
   const bin = atob((data.content || "").replace(/\n/g, ""));
