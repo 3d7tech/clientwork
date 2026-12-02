@@ -1,84 +1,95 @@
-/* Rayman Healthcare Nigeria - shared layout (header, nav, footer, animations).
-   All contact details below are PLACEHOLDERS for the mockup. Update them in one place here. */
+/* Rayman Healthcare NG - shared layout (header, navigation, footer, animations).
+   Content follows the "Website Content & Copywriting Guide" (developer handover, 2027 launch).
+   Telephone, WhatsApp and email are still to be confirmed: update them here in one place. */
 const SITE = {
-  name: "Rayman Healthcare Nigeria",
-  phone: "+234 800 000 0000",
-  phoneHref: "tel:+2348000000000",
-  whatsapp: "https://wa.me/2348000000000",
-  email: "info@raymanhealthcare.ng",
-  address: "[Office address TBC], Lekki Phase 1, Lagos",
-  hours: "Mon–Sat 8am–6pm WAT · Care line 24/7",
+  company: "Rayman Healthcare Nigeria Ltd",
+  rc: "RC 10040591",
+  address: "2 Dapo Solanke Close, Lekki Phase One, Lagos, Nigeria",
+  website: "www.raymanhealthcareng.com",
+  phone: "",          // [To be confirmed]
+  whatsapp: "",       // [To be confirmed] full international number, digits only, e.g. 2348012345678
+  email: "",          // [To be confirmed]
   ukSite: "https://www.raymanhealthcare.co.uk/",
+  // Verify the current UK CQC profile URL before launch (see guide: implementation checks).
+  cqcProfile: "https://www.cqc.org.uk/location/1-10846818288",
 };
+const TBC = '<span class="tbc">To be confirmed</span>';
 
+// Guide navigation: Home | About Us (Why Choose Rayman) | Our Services | Diaspora Care |
+// Hospital to Home | Professional Referrals | Careers | Contact Us (FAQs)
 const NAV = [
-  ["about-us.html", "About"],
-  ["homecare.html", "Homecare"],
-  ["dementia-care.html", "Dementia Care"],
-  ["overnight-care.html", "Overnight Care"],
-  ["respite-at-home.html", "Respite"],
-  ["diaspora-families.html", "Families Abroad"],
-  ["testimonials.html", "Testimonials"],
-  ["join-our-team.html", "Careers"],
-  ["contact-us.html", "Contact"],
+  ["index.html", "Home"],
+  ["about-us.html", "About Us", [["about-us.html", "About Us"], ["why-choose-rayman.html", "Why Choose Rayman"]]],
+  ["services.html", "Our Services"],
+  ["diaspora-care.html", "Diaspora Care"],
+  ["hospital-to-home.html", "Hospital to Home"],
+  ["professional-referrals.html", "Professional Referrals"],
+  ["careers.html", "Careers"],
+  ["contact.html", "Contact Us", [["contact.html", "Contact Us"], ["faqs.html", "FAQs"]]],
 ];
 
 const WA_ICON = '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3C9 3 3.3 8.6 3.3 15.6c0 2.4.7 4.7 1.9 6.6L3 29l7-2.2c1.8 1 3.9 1.5 6 1.5 7 0 12.7-5.6 12.7-12.6S23 3 16 3zm0 23.1c-1.9 0-3.8-.5-5.4-1.5l-.4-.2-4.1 1.3 1.3-4-.3-.4c-1.1-1.7-1.7-3.6-1.7-5.7C5.4 9.8 10.2 5.1 16 5.1s10.6 4.7 10.6 10.5S21.8 26.1 16 26.1zm5.8-7.8c-.3-.2-1.9-.9-2.2-1-.3-.1-.5-.2-.7.2-.2.3-.8 1-1 1.2-.2.2-.4.2-.7.1-.3-.2-1.3-.5-2.6-1.6-1-.9-1.6-1.9-1.8-2.2-.2-.3 0-.5.1-.7l.5-.6c.2-.2.2-.3.3-.6.1-.2.1-.4 0-.6l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4-.3.3-1.2 1.1-1.2 2.8s1.2 3.2 1.4 3.5c.2.2 2.4 3.6 5.7 5 .8.3 1.4.5 1.9.7.8.3 1.5.2 2.1.1.6-.1 1.9-.8 2.2-1.5.3-.7.3-1.4.2-1.5-.1-.2-.3-.3-.7-.4z"/></svg>';
 
 (function () {
   const here = (location.pathname.split("/").pop() || "index.html").toLowerCase();
-  const navLinks = NAV.map(([href, label]) =>
-    `<li><a href="${href}"${href === here ? ' class="active" aria-current="page"' : ""}>${label}</a></li>`).join("");
-  const logo = `<a class="logo" href="index.html"><span class="logo-mark">R</span>
-      <span class="logo-text"><strong>Rayman Healthcare</strong><span>Nigeria</span></span></a>`;
+  const isActive = (href, sub) => href === here || (sub || []).some(([h]) => h === here);
+  const navLinks = NAV.map(([href, label, sub]) => {
+    const cls = isActive(href, sub) ? ' class="active" aria-current="page"' : "";
+    if (!sub) return `<li><a href="${href}"${cls}>${label}</a></li>`;
+    return `<li class="has-sub"><a href="${href}"${cls}>${label}</a><ul class="sub">${sub.map(([h, l]) => `<li><a href="${h}">${l}</a></li>`).join("")}</ul></li>`;
+  }).join("");
+  const logo = (cls) => `<a class="${cls}" href="index.html"><img src="images/logo-rayman-ng.png" alt="Rayman Healthcare NG: Where Quality Meets Excellence" width="720" height="504"></a>`;
+  const phone = SITE.phone ? `<a href="tel:${SITE.phone.replace(/[^+\d]/g, "")}">${SITE.phone}</a>` : TBC;
+  const email = SITE.email ? `<a href="mailto:${SITE.email}">${SITE.email}</a>` : TBC;
+  const waHref = SITE.whatsapp ? `https://wa.me/${SITE.whatsapp}` : "contact.html#contact-details";
+  const waAttrs = SITE.whatsapp ? ' target="_blank" rel="noopener"' : "";
 
   const header = `
-  <div class="mock-banner">Design mockup for review · Prices, registrations and contact details are placeholders · Use <b>Feedback</b> (bottom right) to comment on any page</div>
+  <div class="mock-banner">Design mockup for review · Telephone, WhatsApp, email and photography to be confirmed · Use <b>Feedback</b> (bottom right) to comment on any page</div>
   <div class="topbar"><div class="wrap">
     <div class="contacts">
-      <a href="${SITE.phoneHref}">${SITE.phone}</a>
-      <a href="mailto:${SITE.email}" class="hide-sm">${SITE.email}</a>
-      <a href="${SITE.whatsapp}" target="_blank" rel="noopener">WhatsApp concierge</a>
+      <span class="hide-sm">${SITE.address}</span>
+      <a href="contact.html">Telephone &amp; WhatsApp: to be confirmed</a>
     </div>
-    <div class="ng"><span class="flag" aria-hidden="true"></span> Lagos · Abuja <span class="hide-sm">&nbsp;·&nbsp; <a href="${SITE.ukSite}" target="_blank" rel="noopener">Rayman UK ↗</a></span></div>
+    <div class="ng"><span class="flag" aria-hidden="true"></span> Global Standards. Local Care.</div>
   </div></div>
   <header class="site"><div class="wrap">
-    ${logo}
+    ${logo("logo")}
     <button class="nav-toggle" aria-expanded="false" aria-controls="mainnav">Menu</button>
-    <nav class="main" id="mainnav" aria-label="Main"><ul>${navLinks}<li class="cta"><a href="contact-us.html">Book assessment</a></li></ul></nav>
+    <nav class="main" id="mainnav" aria-label="Main"><ul>${navLinks}<li class="cta"><a href="contact.html#assessment">Request a Care Assessment</a></li></ul></nav>
   </div></header>`;
 
   const footer = `
   <section class="cta-band"><div class="wrap">
-    <div class="reveal"><span class="eyebrow">Begin with a conversation</span><h2>Book a complimentary<br><em>home assessment</em></h2>
-      <p>Speak with a senior care coordinator in confidence. No obligation, and for families abroad we can meet by video call.</p></div>
-    <div class="btn-row reveal" style="margin:0"><a class="btn" href="contact-us.html">Make an enquiry</a>
-      <a class="btn ghost" href="${SITE.whatsapp}" target="_blank" rel="noopener">WhatsApp us</a></div>
+    <div class="reveal"><span class="eyebrow">Your Care. Your Home. Your Choice.</span><h2>Exceptional care begins<br>with a <em>conversation.</em></h2>
+      <p>Speak to our team about how we can support you or your loved one.</p></div>
+    <div class="btn-row reveal" style="margin:0"><a class="btn" href="contact.html#assessment">Request a Care Assessment</a>
+      <a class="btn ghost" href="diaspora-care.html">Diaspora Care</a></div>
   </div></section>
   <footer class="site"><div class="wrap">
     <div class="foot-grid">
-      <div>${logo}
-        <p style="margin-top:22px;max-width:340px">Premium, person-centred home care for older adults and people living with long-term conditions across Lagos and Abuja. Part of the Rayman Group, with a CQC-registered sister service in the United Kingdom.</p>
-        <p><span class="pill">CAC RC: TBC</span> <span class="pill">HEFAMAA: TBC</span></p></div>
-      <div><h4>Care services</h4><ul>
-        <li><a href="homecare.html">Homecare</a></li><li><a href="dementia-care.html">Dementia care</a></li>
-        <li><a href="overnight-care.html">Overnight care</a></li><li><a href="respite-at-home.html">Respite at home</a></li>
-        <li><a href="diaspora-families.html">Families abroad</a></li></ul></div>
+      <div>${logo("foot-logo")}
+        <p style="margin-top:24px;max-width:360px"><strong style="color:#fff">Rayman Healthcare NG: Where Quality Meets Excellence.</strong><br>Professional home healthcare and personalised care services.</p>
+        <p style="max-width:360px"><strong style="color:#fff">UK Heritage. Nigerian Expertise.</strong><br>Proudly drawing on the experience of <a href="${SITE.ukSite}" target="_blank" rel="noopener">Rayman Healthcare UK</a>, a CQC-registered homecare provider in England. CQC registration applies to the UK provider only. <a href="${SITE.cqcProfile}" target="_blank" rel="noopener">UK CQC profile ↗</a></p></div>
+      <div><h4>Our care</h4><ul>
+        <li><a href="services.html">Our Services</a></li><li><a href="diaspora-care.html">Diaspora Care</a></li>
+        <li><a href="hospital-to-home.html">Hospital to Home</a></li><li><a href="professional-referrals.html">Professional Referrals</a></li>
+        <li><a href="faqs.html">FAQs</a></li></ul></div>
       <div><h4>Company</h4><ul>
-        <li><a href="about-us.html">About us</a></li><li><a href="testimonials.html">Testimonials</a></li>
-        <li><a href="join-our-team.html">Careers</a></li><li><a href="contact-us.html">Contact</a></li>
+        <li><a href="about-us.html">About Us</a></li><li><a href="why-choose-rayman.html">Why Choose Rayman</a></li>
+        <li><a href="careers.html">Careers</a></li><li><a href="contact.html">Contact Us</a></li>
         <li><a href="feedback.html">Mockup feedback hub</a></li></ul></div>
-      <div><h4>Get in touch</h4><ul>
-        <li>${SITE.address}</li><li><a href="${SITE.phoneHref}">${SITE.phone}</a></li>
-        <li><a href="mailto:${SITE.email}">${SITE.email}</a></li><li>${SITE.hours}</li>
-        <li style="margin-top:12px"><a href="#" onclick="return false">Instagram</a> &nbsp;·&nbsp; <a href="#" onclick="return false">Facebook</a> &nbsp;·&nbsp; <a href="#" onclick="return false">LinkedIn</a></li></ul></div>
+      <div><h4>Visit our office</h4><ul>
+        <li>${SITE.company}</li><li>${SITE.address}</li>
+        <li>Telephone: ${phone}</li><li>WhatsApp: ${SITE.whatsapp ? `<a href="${waHref}"${waAttrs}>Message us</a>` : TBC}</li><li>Email: ${email}</li>
+        <li>${SITE.website}</li></ul></div>
     </div>
     <div class="foot-bottom">
-      <span>© ${new Date().getFullYear()} Rayman Healthcare Nigeria, a Rayman Group company. Design mockup.</span>
-      <span><a href="privacy.html">Privacy (NDPA 2023)</a> &nbsp;·&nbsp; <a href="cookies.html">Cookies</a> &nbsp;·&nbsp; <a href="terms.html">Terms</a></span>
+      <span>© 2027 ${SITE.company}. All rights reserved. ${SITE.rc}. &nbsp;Global Standards. Local Care.</span>
+      <span><a href="privacy.html">Privacy Policy</a> &nbsp;·&nbsp; <a href="cookies.html">Cookie Policy</a> &nbsp;·&nbsp; <a href="terms.html">Terms of Service</a> &nbsp;·&nbsp; <a href="complaints.html">Complaints and Feedback</a></span>
     </div>
   </div></footer>
-  <a class="wa-float" href="${SITE.whatsapp}" target="_blank" rel="noopener" aria-label="Chat on WhatsApp">${WA_ICON}</a>`;
+  <a class="wa-float" href="${waHref}"${waAttrs} aria-label="WhatsApp${SITE.whatsapp ? "" : " (number to be confirmed)"}" title="WhatsApp${SITE.whatsapp ? "" : ": number to be confirmed"}">${WA_ICON}</a>`;
 
   document.body.insertAdjacentHTML("afterbegin", header);
   document.body.insertAdjacentHTML("beforeend", footer);
@@ -97,7 +108,7 @@ const WA_ICON = '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3C9 3 
   const onScroll = () => hdr.classList.toggle("scrolled", scrollY > 60);
   addEventListener("scroll", onScroll, { passive: true }); onScroll();
 
-  // Scroll reveal: auto-tag key blocks, then fade them in.
+  // Scroll reveal
   document.querySelectorAll("main .section-head, main .card, main .svc-card, main .quote, main .media, main .split > div, main .stats > div, main .trust .badge, main details.faq")
     .forEach((el) => { if (!el.closest(".reveal")) el.classList.add("reveal"); });
   const items = document.querySelectorAll(".reveal");

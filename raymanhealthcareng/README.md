@@ -1,9 +1,15 @@
-# Rayman Healthcare Nigeria: website mockup
+# Rayman Healthcare NG: website mockup
 
-A clickable, premium-styled mockup of a Nigerian version of [raymanhealthcare.co.uk](https://www.raymanhealthcare.co.uk/), for client review before the full site is built.
+A clickable mockup of the Rayman Healthcare NG website for client review, built from the client's **Website Content & Copywriting Guide** (developer handover, 2027 launch) and the approved NG logo.
 
 ## Pages
-Home, About, Homecare (care packages, FAQs), Dementia Care, Overnight Care, Respite, Families Abroad (for diaspora families), Testimonials, Careers (with application form), Contact, Privacy, Cookies, Terms, and `feedback.html` (the feedback hub).
+Following the guide's navigation: Home · About Us (Why Choose Rayman) · Our Services · Diaspora Care · Hospital to Home · Professional Referrals · Careers · Contact Us (FAQs), plus Privacy, Cookies, Terms, Complaints and Feedback, and `feedback.html` (the feedback hub). Older mockup URLs (`homecare.html`, `join-our-team.html` and so on) redirect to their new pages.
+
+## Brand (from the guide)
+- Gold `#DF942A`, white, charcoal `#292929`. A darker gold (`#8F5A0F`) is used for small text on white so it meets accessible contrast.
+- Montserrat headings, Carlito body text.
+- The supplied logo (`images/logo-rayman-ng.png`) is used unaltered and always on white with clear space, including the white panel in the footer.
+- "Care Specialist" for frontline staff. CQC is mentioned only as the UK provider's registration, with no CQC logo and no implied Nigerian accreditation.
 
 ## Leaving feedback
 Every page has a **💬 Feedback** button (bottom right). Reviewers can comment on the whole page, or click **🎯 Pick** and then click a section to attach the comment to it. Each comment has a type, priority and status (Open / In progress / Resolved) and can be edited or deleted.
@@ -33,22 +39,20 @@ A static site can't write to GitHub on its own: that needs a token, and a token 
 Each comment becomes a small commit by the token's owner, so expect frequent "Mockup feedback: …" commits on that branch while reviews are active. Anyone with the mockup link can post comments (they are validated and size-limited), so only share the link with reviewers.
 
 ## Editing
-- Contact details and navigation: `assets/site.js` (`SITE` and `NAV`). The header and footer are injected from there.
-- Design: `assets/style.css`. Cormorant Garamond for headings, Manrope for body text, ink `#15171a` and gold `#c8923c` (evolved from the UK brand amber).
+- Contact details and navigation: `assets/site.js` (`SITE` and `NAV`). Fill in `phone`, `whatsapp` and `email` there once confirmed; the header, footer and WhatsApp button update everywhere.
 - Any element with `data-fb="Label"` becomes a section reviewers can pick.
-- Yellow **TBC** tags are placeholders. The Nigerian testimonials are samples and must be replaced with real reviews before launch.
+- Yellow **To be confirmed** tags are placeholders.
 
 ## Photo credits
-Free stock photography under the [Unsplash License](https://unsplash.com/license) and [Pexels License](https://www.pexels.com/license/). Before the live site launches, confirm each licence and consider commissioning photos of the real team.
+The guide's photos are AI-generated "visual references" that the guide says not to publish, so this mockup uses free stock photography under the [Unsplash License](https://unsplash.com/license) and [Pexels License](https://www.pexels.com/license/), chosen to match the guide's art direction. Replace them with approved, consented photography of the real team before launch.
 
 | File | Source |
 |---|---|
-| hero-home.jpg, homecare.jpg | Pexels 7551671, 7551681 (Kampus Production) |
+| hero-home.jpg, homecare.jpg, care-smile.jpg, diaspora-tablet.jpg, meal-support.jpg | Pexels 7551671, 7551681, 7551609, 7551582, 7551594 (Kampus Production) |
+| lagos-team.jpg | Pexels 30688593 |
 | elder-woman-smiling.jpg | Unsplash UZCqtOcY8b4 (Centre for Ageing Better) |
 | dementia.jpg | Unsplash t4pnVANJdI0 (Aliburhan S) |
-| overnight.jpg | Unsplash F2SrBdv9swk (Jp Valery) |
 | overnight-lamp.jpg | Unsplash uPjUjh5Gy0A (Alicia Christin Gerald) |
-| respite.jpg | Unsplash m9cBmbOQCmQ (Land O'Lakes, Inc.) |
 | nigerian-mother.jpg | Pexels 19370291 (Chinedu Alpha) |
 | elder-portrait.jpg | Pexels 30344256 (Megwara Favour) |
 | caregiver.jpg | Pexels 5430213 |
