@@ -1,16 +1,13 @@
 /* Mockup feedback widget - Rayman Healthcare Nigeria
    Saving options:
-   1. Project repository (automatic, shared): every comment is saved to
-      raymanhealthcareng/feedback/feedback.json in GitHub via a small relay
-      (raymanhealthcareng/feedback-relay/worker.js). Set FEEDBACK_API below once the relay is deployed.
+   1. Project team (automatic, shared): every comment is saved to the project's feedback service
+      (a Cloudflare Worker at FEEDBACK_API). GET returns {ok, items}; POST {action:"upsert"|"delete", items}.
    2. GitHub Issues - "GitHub issue" opens a pre-filled issue on GITHUB_REPO (reviewer needs a GitHub login).
    3. Files - export JSON / CSV (opens in Excel), import JSON to merge.
    Comments are always also kept in the reviewer's browser (localStorage) so nothing is lost offline. */
 const FEEDBACK_CONFIG = Object.assign({
-  FEEDBACK_API: "",                     // Cloudflare Worker URL, e.g. https://rayman-feedback.<you>.workers.dev
-  GITHUB_REPO: "3d7tech/clientwork",
-  GITHUB_BRANCH: "claude/friendly-cannon-xjhe6e", // branch the relay commits to (the one GitHub Pages serves)
-  FEEDBACK_PATH: "raymanhealthcareng/feedback/feedback.json",
+  FEEDBACK_API: "https://ryman-feedback.richard3d7.workers.dev", // feedback service (allows https://3d7tech.github.io only)
+  GITHUB_REPO: "3d7tech/clientwork",    // used by the "GitHub issue" buttons
 }, window.RH_FEEDBACK_CONFIG || {}); // optional override, used for testing
 
 (function () {
@@ -47,7 +44,7 @@ const FEEDBACK_CONFIG = Object.assign({
     PRIORITIES: ["Low", "Medium", "High"],
     STATUSES: ["Open", "In progress", "Resolved"],
 
-    /* ---------- record operations (local + repository) ---------- */
+    /* ---------- record operations (local + feedback service) ---------- */
     upsert(item) {
       const list = FB.load();
       const next = Object.assign({}, item, { synced: false });
@@ -67,7 +64,7 @@ const FEEDBACK_CONFIG = Object.assign({
       if (changed) FB.save(list);
     },
 
-    /* ---------- repository sync via the feedback relay ---------- */
+    /* ---------- sync with the feedback service ---------- */
     push(action, items) {
       if (!C.FEEDBACK_API || !items.length) return Promise.resolve(false);
       FB.syncStatus = "saving"; FB.emit();
@@ -106,15 +103,14 @@ const FEEDBACK_CONFIG = Object.assign({
         .catch(() => { FB.syncStatus = "error"; FB.emit(); return false; });
     },
     unsyncedCount() { return C.FEEDBACK_API ? FB.load().filter((x) => !x.synced).length : 0; },
-    fileUrl() { return `https://github.com/${C.GITHUB_REPO}/blob/${encodeURIComponent(C.GITHUB_BRANCH).replace(/%2F/g, "/")}/${C.FEEDBACK_PATH}`; },
     statusLabel() {
       const n = FB.unsyncedCount();
       return {
-        off: "Saved in this browser only (repository saving not connected yet)",
+        off: "Saved in this browser only",
         connecting: "Loading shared feedback…",
-        saving: "Saving to the project repository…",
-        ok: n ? `✓ Connected · ${n} comment(s) waiting to upload` : "✓ Saved to the project repository (feedback.json)",
-        error: "⚠ Couldn't reach the repository. Saved in this browser and will retry next visit.",
+        saving: "Saving…",
+        ok: n ? `✓ Connected · ${n} comment(s) waiting to send` : "✓ Comments are saved and sent to the project team",
+        error: "⚠ Couldn't reach the feedback service. Saved in this browser and will be sent on your next visit.",
       }[FB.syncStatus];
     },
 
@@ -235,7 +231,7 @@ const FEEDBACK_CONFIG = Object.assign({
         <div class="fb-head"><div><small>Feedback on this page</small><h3>${FB.esc(pageTitle)}</h3></div><button class="fb-x" id="fb-close" aria-label="Close">×</button></div>
         <div class="fb-sync" id="fb-sync"></div>
         <div class="fb-body">
-          <div class="fb-warn" id="fb-storage" style="display:none">Your browser is blocking local storage. Comments will only be kept if repository saving is connected, or if you export them.</div>
+          <div class="fb-warn" id="fb-storage" style="display:none">Your browser is blocking local storage. Comments are still sent to the project team, but please export a copy before closing.</div>
           <form id="fb-form">
             <input type="hidden" id="fb-edit-id">
             <label for="fb-name">Your name</label><input id="fb-name" placeholder="e.g. Client / Project manager" autocomplete="name">
@@ -282,7 +278,7 @@ const FEEDBACK_CONFIG = Object.assign({
       const sync = $("fb-sync"); sync.textContent = FB.statusLabel(); sync.className = "fb-sync " + FB.syncStatus;
       $("fb-items").innerHTML = items.length ? items.map((r) => `
         <div class="fb-item ${FB.esc(r.status).replace(/\s/g, "")} ${FB.esc(r.priority)}" data-id="${FB.esc(r.id)}">
-          <div class="fb-meta"><span class="fb-tag">${FB.esc(r.sectionLabel || "Whole page")}</span><span class="fb-tag">${FB.esc(r.type)}</span><span class="fb-tag">${FB.esc(r.priority)}</span>${C.FEEDBACK_API && !r.synced ? '<span class="fb-tag" title="Will upload when the repository is reachable">not uploaded yet</span>' : ""}</div>
+          <div class="fb-meta"><span class="fb-tag">${FB.esc(r.sectionLabel || "Whole page")}</span><span class="fb-tag">${FB.esc(r.type)}</span><span class="fb-tag">${FB.esc(r.priority)}</span>${C.FEEDBACK_API && !r.synced ? '<span class="fb-tag" title="Will be sent when the feedback service is reachable">not sent yet</span>' : ""}</div>
           <p>${FB.esc(r.comment)}</p>
           <div class="fb-meta">${FB.esc(r.name || "Anonymous")} · ${FB.fmt(r.updated || r.created)}${r.updated ? " (edited)" : ""}</div>
           <div class="fb-ctl">
@@ -324,7 +320,7 @@ const FEEDBACK_CONFIG = Object.assign({
       FB.upsert(existing ? Object.assign({}, existing, data, { updated: now })
         : Object.assign({ id: FB.uid(), page, pageTitle, status: "Open", created: now, updated: "" }, data));
       resetForm();
-      msg(C.FEEDBACK_API ? "Saved. It will appear in the project repository within a few seconds." : "Saved in this browser. Use Excel/CSV, Email or GitHub issue to share it.");
+      msg(C.FEEDBACK_API ? "Saved and sent to the project team." : "Saved in this browser. Use Excel/CSV, Email or GitHub issue to share it.");
     });
 
     $("fb-items").addEventListener("click", (e) => {

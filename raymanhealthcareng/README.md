@@ -17,26 +17,13 @@ Every page has a **💬 Feedback** button (bottom right). Reviewers can comment 
 ### Where feedback is saved
 | Option | How | Shared automatically? |
 |---|---|---|
-| **Project repository** (recommended) | Every save, edit, status change and delete is committed to [`feedback/feedback.json`](feedback/feedback.json). Reviewers see everyone's comments, and you can hand the file to a coding agent ([format and agent prompt](feedback/README.md)). | ✅ Yes, once the relay is set up |
+| **Feedback service** (on) | Every save, edit, status change and delete is sent to the project's feedback service, a Cloudflare Worker at `https://ryman-feedback.richard3d7.workers.dev`. Reviewers see everyone's comments on each page and on the hub. | ✅ Yes |
 | **GitHub Issues** | "GitHub issue" on a comment, or "GitHub issue (list)" on the hub, opens a pre-filled issue in `3d7tech/clientwork`. | Needs a GitHub login |
-| **Excel / CSV, JSON files** | Export from any page or the hub. Import JSON files to merge feedback from several reviewers. | Manual |
+| **Excel / CSV, JSON files** | Export from any page or the hub (`feedback.html`). The JSON export is the easiest way to hand all feedback to a coding agent. | Manual |
 
-Comments are always kept in the reviewer's browser too. If the relay can't be reached, they upload automatically on the reviewer's next visit.
+Comments are also kept in each reviewer's browser. If the feedback service can't be reached, they are sent automatically on the reviewer's next visit.
 
-### Setting up repository saving (about 5 minutes, one time)
-A static site can't write to GitHub on its own: that needs a token, and a token in a public page would let anyone take control of the repo. A small free **Cloudflare Worker** ([`feedback-relay/worker.js`](feedback-relay/worker.js)) holds the token privately and commits comments for the site. The repo, branch (`claude/friendly-cannon-xjhe6e`, which GitHub Pages serves), file path and allowed site are built into the relay, so the token is the only setting to add.
-
-1. **Create a GitHub token.** GitHub → Settings → Developer settings → Personal access tokens → **Fine-grained tokens** → Generate new token.
-   - Name: `rayman-feedback-relay`. Expiration: e.g. 90 days.
-   - Resource owner: **3d7tech**. Repository access: **Only select repositories** → `clientwork`.
-   - Permissions → Repository → **Contents: Read and write** (nothing else).
-   - Generate, then copy the token (it starts `github_pat_`). If an organisation owner must approve it, approve it under the org's Settings → Personal access tokens → Pending requests.
-2. **Create the Worker.** [dash.cloudflare.com](https://dash.cloudflare.com/) (free account) → **Workers & Pages** → **Create** → **Create Worker** (Start with Hello World) → name it `rayman-feedback` → **Deploy** → **Edit code**. Replace all the code with [`feedback-relay/worker.js`](feedback-relay/worker.js) → **Deploy**.
-3. **Add the token.** Worker → **Settings** → **Variables and Secrets** → **Add** → Type **Secret**, Name `GITHUB_TOKEN`, Value = the token → **Deploy**.
-4. **Check it.** Open the Worker URL (e.g. `https://rayman-feedback.<you>.workers.dev`). You should see `{"ok":true,"items":[]}`. An error message there says what's wrong with the token.
-5. **Connect the site.** Paste the Worker URL into `FEEDBACK_API` in `assets/feedback.js`, then commit and push.
-
-Each comment becomes a small commit by the token's owner, so expect frequent "Mockup feedback: …" commits on that branch while reviews are active. Anyone with the mockup link can post comments (they are validated and size-limited), so only share the link with reviewers.
+The service only accepts requests from `https://3d7tech.github.io` (and `localhost:8000` / `localhost:8080` for local testing), so comments can only be added from the published mockup. Its address is `FEEDBACK_API` in `assets/feedback.js`.
 
 ## Editing
 - Contact details and navigation: `assets/site.js` (`SITE` and `NAV`). Fill in `phone`, `whatsapp` and `email` there once confirmed; the header, footer and WhatsApp button update everywhere.

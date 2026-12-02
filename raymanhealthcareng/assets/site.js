@@ -56,14 +56,14 @@ const WA_ICON = '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3C9 3 
   <header class="site"><div class="wrap">
     ${logo("logo")}
     <button class="nav-toggle" aria-expanded="false" aria-controls="mainnav">Menu</button>
-    <nav class="main" id="mainnav" aria-label="Main"><ul>${navLinks}<li class="cta"><a href="contact.html#assessment">Request a Care Assessment</a></li></ul></nav>
+    <nav class="main" id="mainnav" aria-label="Main"><ul>${navLinks}<li class="cta"><a href="contact.html#assessment">Register Your Interest</a></li></ul></nav>
   </div></header>`;
 
   const footer = `
   <section class="cta-band"><div class="wrap">
     <div class="reveal"><span class="eyebrow">Your Care. Your Home. Your Choice.</span><h2>Exceptional care begins<br>with a <em>conversation.</em></h2>
       <p>Speak to our team about how we can support you or your loved one.</p></div>
-    <div class="btn-row reveal" style="margin:0"><a class="btn" href="contact.html#assessment">Request a Care Assessment</a>
+    <div class="btn-row reveal" style="margin:0"><a class="btn" href="contact.html#assessment">Register Your Interest</a>
       <a class="btn ghost" href="diaspora-care.html">Diaspora Care</a></div>
   </div></section>
   <footer class="site"><div class="wrap">
