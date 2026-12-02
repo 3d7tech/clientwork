@@ -1,17 +1,30 @@
-/* Mockup feedback widget.
-   - Adds a "Feedback" button to every page.
-   - Reviewers can comment on the whole page or pin a comment to a specific section
-     (click "Pick a section", then click anywhere on the page).
-   - Comments are saved in this browser (localStorage) and can be exported as
-     JSON / CSV or emailed, then imported into another browser to merge.
-   - feedback.html lists every comment across the whole mockup. */
+/* Mockup feedback widget - Rayman Healthcare Nigeria
+   Saving options:
+   1. Shared Google Sheet (automatic, everyone sees everyone's comments) - set SHEET_URL below.
+      Setup instructions: raymanhealthcareng/feedback-sheet/Code.gs
+   2. GitHub Issues - "Create issue" opens a pre-filled issue on GITHUB_REPO (reviewer needs a GitHub login).
+   3. Files - export JSON / CSV (opens in Excel), import JSON to merge.
+   Comments are always also kept in the reviewer's browser (localStorage) so nothing is lost offline. */
+const FEEDBACK_CONFIG = Object.assign({
+  SHEET_URL: "",       // Google Apps Script web-app URL ending in /exec
+  SHEET_VIEW_URL: "",  // optional: link to the Google Sheet itself, shown on the feedback hub
+  GITHUB_REPO: "3d7tech/clientwork",
+}, window.RH_FEEDBACK_CONFIG || {}); // optional override, used for testing
+
 (function () {
   const KEY = "rhng-mockup-feedback-v1";
   const NAME_KEY = "rhng-mockup-reviewer";
-  let memory = [];        // fallback when localStorage is unavailable
+  const C = FEEDBACK_CONFIG;
+  let memory = [];
   let storageOK = true;
+  const listeners = [];
 
   const FB = {
+    config: C,
+    sheetStatus: C.SHEET_URL ? "connecting" : "off", // off | connecting | ok | error
+    onChange(fn) { listeners.push(fn); },
+    emit() { listeners.forEach((fn) => { try { fn(); } catch (e) {} }); },
+
     load() {
       try { return JSON.parse(localStorage.getItem(KEY) || "[]"); }
       catch (e) { storageOK = false; return memory; }
@@ -21,11 +34,71 @@
       try { localStorage.setItem(KEY, JSON.stringify(list)); storageOK = true; }
       catch (e) { storageOK = false; }
     },
+    storageOK() { return storageOK; },
     getName() { try { return localStorage.getItem(NAME_KEY) || ""; } catch (e) { return ""; } },
     setName(n) { try { localStorage.setItem(NAME_KEY, n); } catch (e) {} },
     esc(s) { return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); },
-    fmt(ts) { try { return new Date(ts).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" }); } catch (e) { return ts; } },
+    fmt(ts) { const d = new Date(ts); return isNaN(d) ? String(ts || "") : d.toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" }); },
     uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); },
+    stamp() { return new Date().toISOString().slice(0, 10); },
+    TYPES: ["General", "Content / wording", "Design / layout", "Images", "Feature request", "Bug / broken link", "Question"],
+    PRIORITIES: ["Low", "Medium", "High"],
+    STATUSES: ["Open", "In progress", "Resolved"],
+
+    /* ---------- record operations (local + sheet) ---------- */
+    upsert(item) {
+      const list = FB.load();
+      const i = list.findIndex((x) => x.id === item.id);
+      if (i >= 0) list[i] = item; else list.push(item);
+      FB.save(list); FB.push("upsert", [item]); FB.emit();
+    },
+    remove(id) {
+      const list = FB.load(); const item = list.find((x) => x.id === id);
+      FB.save(list.filter((x) => x.id !== id));
+      if (item) FB.push("delete", [item]);
+      FB.emit();
+    },
+
+    /* ---------- Google Sheet sync ---------- */
+    push(action, items) {
+      if (!C.SHEET_URL || !items.length) return Promise.resolve();
+      // text/plain + no-cors avoids a CORS preflight, which Apps Script cannot answer.
+      return fetch(C.SHEET_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ action, items }) })
+        .then(() => { FB.sheetStatus = "ok"; FB.emit(); })
+        .catch(() => { FB.sheetStatus = "error"; FB.emit(); });
+    },
+    pull() {
+      if (!C.SHEET_URL) return Promise.resolve(false);
+      FB.sheetStatus = "connecting"; FB.emit();
+      return fetch(C.SHEET_URL + (C.SHEET_URL.includes("?") ? "&" : "?") + "t=" + Date.now())
+        .then((r) => r.json())
+        .then((data) => {
+          const remote = (data && data.items) || [];
+          const local = FB.load();
+          const byId = new Map(local.map((x) => [x.id, x]));
+          const remoteIds = new Set();
+          remote.forEach((r) => {
+            remoteIds.add(r.id);
+            const cur = byId.get(r.id);
+            if (r.deleted === "yes") { byId.delete(r.id); return; }
+            delete r.deleted;
+            if (!cur || (r.updated || r.created) >= (cur.updated || cur.created)) byId.set(r.id, r);
+          });
+          // Upload anything saved locally that the sheet doesn't have yet (offline saves, imports).
+          const missing = local.filter((x) => !remoteIds.has(x.id));
+          FB.save([...byId.values()]);
+          FB.sheetStatus = "ok"; FB.emit();
+          if (missing.length) FB.push("upsert", missing);
+          return true;
+        })
+        .catch(() => { FB.sheetStatus = "error"; FB.emit(); return false; });
+    },
+    statusLabel() {
+      return { off: "Saved in this browser only", connecting: "Connecting to shared sheet…", ok: "✓ Synced to shared Google Sheet", error: "⚠ Sheet unreachable: saved in this browser" }[FB.sheetStatus];
+    },
+
+    /* ---------- files ---------- */
     toCSV(list) {
       const cols = ["page", "pageTitle", "sectionLabel", "type", "priority", "status", "name", "comment", "created", "updated", "id"];
       const q = (v) => '"' + String(v ?? "").replace(/"/g, '""') + '"';
@@ -38,7 +111,6 @@
       document.body.appendChild(a); a.click(); a.remove();
       setTimeout(() => URL.revokeObjectURL(a.href), 1000);
     },
-    stamp() { return new Date().toISOString().slice(0, 10); },
     exportJSON(list) { FB.download(`rayman-ng-feedback-${FB.stamp()}.json`, JSON.stringify(list, null, 2), "application/json"); },
     exportCSV(list) { FB.download(`rayman-ng-feedback-${FB.stamp()}.csv`, "﻿" + FB.toCSV(list), "text/csv"); },
     importJSON(file, done) {
@@ -49,74 +121,87 @@
           if (!Array.isArray(incoming)) throw new Error("not a list");
           const list = FB.load();
           const byId = new Map(list.map((x) => [x.id, x]));
-          let added = 0, updated = 0;
+          const changed = [];
           incoming.forEach((x) => {
             if (!x || !x.id || !x.comment) return;
             const cur = byId.get(x.id);
-            if (!cur) { byId.set(x.id, x); added++; }
-            else if ((x.updated || x.created) > (cur.updated || cur.created)) { byId.set(x.id, x); updated++; }
+            if (!cur || (x.updated || x.created) > (cur.updated || cur.created)) { byId.set(x.id, x); changed.push(x); }
           });
           FB.save([...byId.values()]);
-          done(`Imported: ${added} new, ${updated} updated.`);
+          FB.push("upsert", changed); FB.emit();
+          done(`Imported ${changed.length} comment${changed.length === 1 ? "" : "s"}.`);
         } catch (e) { done("That file couldn't be read. Please choose a feedback .json export."); }
       };
       r.readAsText(file);
     },
-    emailText(list) {
-      const lines = list.map((r, i) =>
-        `${i + 1}. [${r.pageTitle}${r.sectionLabel ? " > " + r.sectionLabel : ""}] (${r.type}, ${r.priority}, ${r.status})\n   ${r.comment}\n   by ${r.name || "Anonymous"}, ${FB.fmt(r.created)}`);
-      return "Rayman Healthcare Nigeria: mockup feedback\n\n" + lines.join("\n\n");
-    },
+
+    /* ---------- email & GitHub issues ---------- */
+    line(r) { return `[${r.pageTitle}${r.sectionLabel ? " › " + r.sectionLabel : ""}] (${r.type} · ${r.priority} · ${r.status})\n${r.comment}\n— ${r.name || "Anonymous"}, ${FB.fmt(r.created)}`; },
     mailto(list) {
-      let body = FB.emailText(list);
-      if (body.length > 1800) body = body.slice(0, 1800) + "\n\n[Truncated - please also attach the exported JSON/CSV file]";
+      let body = "Rayman Healthcare Nigeria: mockup feedback\n\n" + list.map((r, i) => `${i + 1}. ${FB.line(r)}`).join("\n\n");
+      if (body.length > 1800) body = body.slice(0, 1800) + "\n\n[Truncated - please also attach the exported CSV/JSON file]";
       location.href = "mailto:?subject=" + encodeURIComponent("Rayman Healthcare Nigeria - mockup feedback") + "&body=" + encodeURIComponent(body);
     },
-    TYPES: ["General", "Content / wording", "Design / layout", "Feature request", "Bug / broken link", "Question"],
-    PRIORITIES: ["Low", "Medium", "High"],
-    STATUSES: ["Open", "In progress", "Resolved"],
+    pageUrl(r) { return new URL(r.page + (r.section ? "#" + r.section : ""), location.href).href; },
+    issue(r) {
+      const title = `[Mockup feedback] ${r.pageTitle}${r.sectionLabel ? " › " + r.sectionLabel : ""}: ${r.comment.slice(0, 60)}${r.comment.length > 60 ? "…" : ""}`;
+      const body = `**Page:** [${r.pageTitle}](${FB.pageUrl(r)})\n**Section:** ${r.sectionLabel || "Whole page"}\n**Type:** ${r.type}\n**Priority:** ${r.priority}\n**Status:** ${r.status}\n**From:** ${r.name || "Anonymous"} · ${FB.fmt(r.created)}\n\n---\n\n${r.comment}\n\n<sub>Feedback id: ${r.id}</sub>`;
+      FB.openIssue(title, body);
+    },
+    issueAll(list) {
+      let body = `Feedback collected from the Rayman Healthcare Nigeria mockup (${list.length} comments).\n\n` +
+        list.map((r) => `- [ ] **${r.pageTitle}${r.sectionLabel ? " › " + r.sectionLabel : ""}** (${r.type}, ${r.priority}): ${r.comment.replace(/\n+/g, " ")} — _${r.name || "Anonymous"}_`).join("\n");
+      if (body.length > 6000) body = body.slice(0, 6000) + "\n\n_Truncated: please attach the exported CSV for the full list._";
+      FB.openIssue(`[Mockup feedback] ${list.length} comments · ${FB.stamp()}`, body);
+    },
+    openIssue(title, body) {
+      window.open(`https://github.com/${C.GITHUB_REPO}/issues/new?title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`, "_blank", "noopener");
+    },
   };
   window.RHFeedback = FB;
 
   const CSS = `
-  .fb-btn{position:fixed;right:18px;bottom:18px;z-index:9998;background:#2a2b2d;color:#fff;border:0;border-radius:40px;padding:13px 20px;font:600 15px system-ui,sans-serif;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.3);display:flex;gap:8px;align-items:center}
-  .fb-btn:hover{background:#d88f2e}.fb-count{background:#d88f2e;border-radius:20px;padding:1px 8px;font-size:13px}.fb-btn:hover .fb-count{background:#2a2b2d}
-  .fb-panel{position:fixed;top:0;right:0;bottom:0;width:min(420px,100vw);background:#fff;z-index:9999;box-shadow:-8px 0 30px rgba(0,0,0,.2);display:none;flex-direction:column;font:14px/1.5 system-ui,sans-serif;color:#222}
-  .fb-panel.open{display:flex}.fb-head{background:#2a2b2d;color:#fff;padding:14px 18px;display:flex;justify-content:space-between;align-items:center}
-  .fb-head h3{margin:0;color:#fff;font:600 17px system-ui}.fb-head small{display:block;color:#d88f2e;font-weight:500}
-  .fb-x{background:none;border:0;color:#fff;font-size:26px;cursor:pointer;line-height:1}
-  .fb-body{overflow:auto;padding:16px 18px;flex:1}.fb-body label{display:block;font-weight:600;margin:10px 0 4px;font-size:13px}
-  .fb-body input,.fb-body select,.fb-body textarea{width:100%;padding:9px 10px;border:1px solid #ccc;border-radius:6px;font:14px system-ui;box-sizing:border-box;background:#fff;color:#222}
-  .fb-body textarea{min-height:96px;resize:vertical}.fb-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .fb-btn{position:fixed;right:22px;bottom:22px;z-index:9998;background:#15171a;color:#fff;border:1px solid rgba(200,146,60,.6);border-radius:40px;padding:13px 20px;font:600 14px/1 Manrope,system-ui,sans-serif;letter-spacing:.02em;cursor:pointer;box-shadow:0 10px 30px rgba(0,0,0,.35);display:flex;gap:10px;align-items:center;transition:.2s}
+  .fb-btn:hover{background:#c8923c;border-color:#c8923c}.fb-count{background:#c8923c;color:#15171a;border-radius:20px;padding:3px 8px;font-size:12px}.fb-btn:hover .fb-count{background:#15171a;color:#fff}
+  .fb-panel{position:fixed;top:0;right:0;bottom:0;width:min(440px,100vw);background:#fff;z-index:9999;box-shadow:-20px 0 60px rgba(0,0,0,.25);display:flex;flex-direction:column;font:14px/1.5 Manrope,system-ui,sans-serif;color:#23262b;transform:translateX(105%);visibility:hidden;box-shadow:none;transition:transform .3s cubic-bezier(.2,.8,.2,1),visibility 0s .3s}
+  .fb-panel.open{transform:none;visibility:visible;box-shadow:-20px 0 60px rgba(0,0,0,.25);transition:transform .3s cubic-bezier(.2,.8,.2,1)}.fb-head{background:#15171a;color:#fff;padding:18px 22px;display:flex;justify-content:space-between;align-items:center}
+  .fb-head h3{margin:0;color:#fff;font:500 22px "Cormorant Garamond",Georgia,serif}.fb-head small{display:block;color:#e2b877;font:600 11px Manrope,system-ui;letter-spacing:.14em;text-transform:uppercase;margin-top:2px}
+  .fb-x{background:none;border:0;color:#fff;font-size:28px;cursor:pointer;line-height:1;opacity:.8}.fb-x:hover{opacity:1}
+  .fb-sync{font-size:12px;padding:7px 22px;background:#f6f1e8;color:#6b5634;border-bottom:1px solid #ece3d3}.fb-sync.ok{background:#e9f4ee;color:#0e5a3a}.fb-sync.error{background:#fff3cd;color:#7a5a00}
+  .fb-body{overflow:auto;padding:18px 22px;flex:1}.fb-body label{display:block;font-weight:700;margin:12px 0 5px;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#6b6e73}
+  .fb-body input,.fb-body select,.fb-body textarea{width:100%;padding:10px 12px;border:1px solid #ddd6cb;border-radius:4px;font:14px Manrope,system-ui;box-sizing:border-box;background:#fff;color:#23262b}
+  .fb-body input:focus,.fb-body select:focus,.fb-body textarea:focus{outline:none;border-color:#c8923c;box-shadow:0 0 0 3px rgba(200,146,60,.15)}
+  .fb-body textarea{min-height:100px;resize:vertical}.fb-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   .fb-sec{display:flex;gap:8px;align-items:center}.fb-sec select{flex:1}
-  .fb-b{border:1px solid #d88f2e;background:#d88f2e;color:#fff;border-radius:6px;padding:8px 12px;font:600 13px system-ui;cursor:pointer;white-space:nowrap}
-  .fb-b.o{background:#fff;color:#a86818}.fb-b.g{border-color:#ccc;background:#f4f4f4;color:#333}.fb-b:disabled{opacity:.5}
-  .fb-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-  .fb-list h4{font:700 13px system-ui;text-transform:uppercase;letter-spacing:.6px;color:#666;margin:22px 0 8px;border-top:1px solid #eee;padding-top:16px}
-  .fb-item{border:1px solid #e6e2dc;border-left:4px solid #d88f2e;border-radius:6px;padding:10px 12px;margin-bottom:10px;background:#fffdf9}
-  .fb-item.Resolved{border-left-color:#0f7a4a;opacity:.75}.fb-item.High{border-left-color:#c0392b}
-  .fb-meta{font-size:12px;color:#777;margin-bottom:4px}.fb-tag{display:inline-block;background:#f1ece4;border-radius:4px;padding:0 6px;margin-right:4px;font-size:11px;color:#5a4a33}
-  .fb-item p{margin:4px 0 8px;white-space:pre-wrap;font-size:14px}.fb-item .fb-ctl{display:flex;gap:6px;flex-wrap:wrap}
-  .fb-item .fb-ctl button,.fb-item .fb-ctl select{font:12px system-ui;padding:3px 8px;border:1px solid #ccc;border-radius:4px;background:#fff;cursor:pointer;width:auto}
-  .fb-msg{font-size:13px;color:#0b5a36;background:#e5f3ec;border-radius:6px;padding:8px 10px;margin-top:10px;display:none}
-  .fb-warn{font-size:12px;color:#7a5a00;background:#fff3cd;border-radius:6px;padding:8px 10px;margin-bottom:8px}
-  .fb-foot{border-top:1px solid #eee;padding:12px 18px;display:flex;gap:8px;flex-wrap:wrap;background:#faf9f7}
-  body.fb-picking [data-fb]{outline:2px dashed #d88f2e;outline-offset:-2px;cursor:crosshair}
-  body.fb-picking [data-fb]:hover{outline:3px solid #d88f2e;background-color:rgba(216,143,46,.07)}
-  .fb-pickbar{position:fixed;top:0;left:0;right:0;z-index:10000;background:#d88f2e;color:#fff;text-align:center;padding:12px;font:600 15px system-ui;display:none}
+  .fb-b{border:1px solid #c8923c;background:#c8923c;color:#15171a;border-radius:4px;padding:9px 13px;font:700 12px Manrope,system-ui;letter-spacing:.04em;cursor:pointer;white-space:nowrap;text-decoration:none;display:inline-block}
+  .fb-b:hover{background:#b07c2c;border-color:#b07c2c}.fb-b.o{background:#fff;color:#8a5f1f}.fb-b.o:hover{background:#faf3e7}.fb-b.g{border-color:#ddd6cb;background:#f7f4ef;color:#23262b}
+  .fb-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+  .fb-list h4{font:700 11px Manrope,system-ui;text-transform:uppercase;letter-spacing:.14em;color:#6b6e73;margin:24px 0 10px;border-top:1px solid #eee;padding-top:18px}
+  .fb-item{border:1px solid #ece6dc;border-left:3px solid #c8923c;border-radius:4px;padding:12px 14px;margin-bottom:10px;background:#fdfbf7}
+  .fb-item.Resolved{border-left-color:#0e5a3a;opacity:.7}.fb-item.High{border-left-color:#b23a2b}
+  .fb-meta{font-size:12px;color:#7a7d82;margin-bottom:4px}.fb-tag{display:inline-block;background:#f1ebe1;border-radius:3px;padding:1px 7px;margin-right:4px;font-size:11px;color:#5a4a33}
+  .fb-item p{margin:6px 0 8px;white-space:pre-wrap;font-size:14px}.fb-ctl{display:flex;gap:6px;flex-wrap:wrap}
+  .fb-ctl button,.fb-ctl select{font:12px Manrope,system-ui;padding:4px 9px;border:1px solid #ddd6cb;border-radius:3px;background:#fff;cursor:pointer;width:auto;color:#23262b}
+  .fb-ctl button:hover{border-color:#c8923c}
+  .fb-msg{font-size:13px;color:#0e5a3a;background:#e9f4ee;border-radius:4px;padding:9px 12px;margin-top:12px;display:none}
+  .fb-warn{font-size:12px;color:#7a5a00;background:#fff3cd;border-radius:4px;padding:8px 10px;margin-bottom:8px}
+  .fb-foot{border-top:1px solid #eee;padding:14px 22px;display:flex;gap:8px;flex-wrap:wrap;background:#faf8f4}
+  body.fb-picking [data-fb]{outline:2px dashed #c8923c;outline-offset:-4px;cursor:crosshair}
+  body.fb-picking [data-fb]:hover{outline:3px solid #c8923c;box-shadow:inset 0 0 0 2000px rgba(200,146,60,.08)}
+  .fb-pickbar{position:fixed;top:0;left:0;right:0;z-index:10000;background:#c8923c;color:#15171a;text-align:center;padding:14px;font:700 14px Manrope,system-ui;display:none}
   body.fb-picking .fb-pickbar{display:block}
-  .fb-pin{position:absolute;top:8px;right:8px;z-index:5;background:#2a2b2d;color:#fff;border-radius:14px;padding:2px 9px;font:600 12px system-ui;cursor:pointer;border:0}
-  .fb-flash{animation:fbflash 1.6s ease}@keyframes fbflash{0%,60%{box-shadow:inset 0 0 0 4px #d88f2e}100%{box-shadow:none}}`;
+  .fb-pin{position:absolute;top:14px;right:14px;z-index:5;background:#15171a;color:#fff;border-radius:14px;padding:4px 10px;font:700 12px Manrope,system-ui;cursor:pointer;border:1px solid #c8923c}
+  .fb-flash{animation:fbflash 1.6s ease}@keyframes fbflash{0%,60%{box-shadow:inset 0 0 0 4px #c8923c}100%{box-shadow:none}}`;
 
   function init() {
-    // Don't render the side widget on the dedicated feedback overview page.
-    if (document.body.dataset.noWidget !== undefined) return;
+    if (C.SHEET_URL) FB.pull();
+    window.addEventListener("storage", (e) => { if (e.key === KEY) FB.emit(); });
+    if (document.body.dataset.noWidget !== undefined) return; // feedback hub renders its own UI
 
     const style = document.createElement("style"); style.textContent = CSS; document.head.appendChild(style);
     const page = (location.pathname.split("/").pop() || "index.html").toLowerCase();
     const pageTitle = document.body.dataset.page || document.title.split("|")[0].trim();
 
-    // Identify commentable sections.
     const sections = [...document.querySelectorAll("[data-fb]")];
     sections.forEach((el, i) => {
       if (!el.id) el.id = "s-" + (el.dataset.fb || "section-" + i).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
@@ -127,9 +212,10 @@
       <div class="fb-pickbar">Click the section you want to comment on · <u style="cursor:pointer" id="fb-cancel-pick">Cancel</u> (Esc)</div>
       <button class="fb-btn" id="fb-open" aria-haspopup="dialog">💬 Feedback <span class="fb-count" id="fb-count">0</span></button>
       <aside class="fb-panel" id="fb-panel" role="dialog" aria-label="Page feedback">
-        <div class="fb-head"><div><h3>Feedback on this page</h3><small>${FB.esc(pageTitle)}</small></div><button class="fb-x" id="fb-close" aria-label="Close">×</button></div>
+        <div class="fb-head"><div><small>Feedback on this page</small><h3>${FB.esc(pageTitle)}</h3></div><button class="fb-x" id="fb-close" aria-label="Close">×</button></div>
+        <div class="fb-sync" id="fb-sync"></div>
         <div class="fb-body">
-          <div class="fb-warn" id="fb-storage" style="display:none">Your browser is blocking local storage, so comments will be lost when you leave this page. Please export them before closing.</div>
+          <div class="fb-warn" id="fb-storage" style="display:none">Your browser is blocking local storage. Comments will only be kept if the shared sheet is connected, or if you export them.</div>
           <form id="fb-form">
             <input type="hidden" id="fb-edit-id">
             <label for="fb-name">Your name</label><input id="fb-name" placeholder="e.g. Client / Project manager" autocomplete="name">
@@ -140,18 +226,18 @@
             <div class="fb-2"><div><label for="fb-type">Type</label><select id="fb-type">${FB.TYPES.map((t) => `<option>${t}</option>`).join("")}</select></div>
               <div><label for="fb-priority">Priority</label><select id="fb-priority">${FB.PRIORITIES.map((t) => `<option${t === "Medium" ? " selected" : ""}>${t}</option>`).join("")}</select></div></div>
             <label for="fb-comment">Comment</label><textarea id="fb-comment" required placeholder="What should change, be added or removed?"></textarea>
-            <div class="fb-actions"><button class="fb-b" type="submit" id="fb-save">💾 Save feedback</button>
+            <div class="fb-actions"><button class="fb-b" type="submit" id="fb-save">Save feedback</button>
               <button class="fb-b g" type="button" id="fb-reset" style="display:none">Cancel edit</button></div>
             <div class="fb-msg" id="fb-msg"></div>
           </form>
-          <div class="fb-list"><h4>Saved on this page (<span id="fb-n">0</span>)</h4><div id="fb-items"></div></div>
+          <div class="fb-list"><h4>Comments on this page (<span id="fb-n">0</span>)</h4><div id="fb-items"></div></div>
         </div>
         <div class="fb-foot">
+          <button class="fb-b o" id="fb-exp-csv" title="Download all feedback as a spreadsheet (opens in Excel)">⬇ Excel / CSV</button>
           <button class="fb-b o" id="fb-exp-json" title="Download all feedback as JSON (can be re-imported)">⬇ JSON</button>
-          <button class="fb-b o" id="fb-exp-csv" title="Download all feedback as a spreadsheet">⬇ CSV</button>
           <button class="fb-b o" id="fb-mail" title="Open an email with all feedback">✉ Email</button>
           <button class="fb-b g" id="fb-imp" title="Merge a JSON export from someone else">⬆ Import</button>
-          <a class="fb-b g" href="feedback.html" style="text-decoration:none">All pages →</a>
+          <a class="fb-b g" href="feedback.html">All feedback →</a>
           <input type="file" id="fb-file" accept=".json,application/json" hidden>
         </div>
       </aside>`);
@@ -160,31 +246,31 @@
     const panel = $("fb-panel");
     $("fb-name").value = FB.getName();
 
-    const msg = (t) => { const m = $("fb-msg"); m.textContent = t; m.style.display = "block"; clearTimeout(msg.t); msg.t = setTimeout(() => (m.style.display = "none"), 3500); };
-    const open = () => { panel.classList.add("open"); setTimeout(() => $("fb-comment").focus(), 50); };
+    const msg = (t) => { const m = $("fb-msg"); m.textContent = t; m.style.display = "block"; clearTimeout(msg.t); msg.t = setTimeout(() => (m.style.display = "none"), 4000); };
+    const open = () => { panel.classList.add("open"); setTimeout(() => $("fb-comment").focus(), 80); };
     const close = () => panel.classList.remove("open");
     $("fb-open").onclick = () => (panel.classList.contains("open") ? close() : open());
     $("fb-close").onclick = close;
 
-    function pageItems() { return FB.load().filter((x) => x.page === page); }
+    const pageItems = () => FB.load().filter((x) => x.page === page);
 
     function render() {
       const items = pageItems().sort((a, b) => (b.created > a.created ? 1 : -1));
       $("fb-count").textContent = items.filter((x) => x.status !== "Resolved").length;
       $("fb-n").textContent = items.length;
-      $("fb-storage").style.display = storageOK ? "none" : "block";
+      $("fb-storage").style.display = FB.storageOK() ? "none" : "block";
+      const sync = $("fb-sync"); sync.textContent = FB.statusLabel(); sync.className = "fb-sync " + FB.sheetStatus;
       $("fb-items").innerHTML = items.length ? items.map((r) => `
-        <div class="fb-item ${FB.esc(r.status)} ${FB.esc(r.priority)}" data-id="${FB.esc(r.id)}">
+        <div class="fb-item ${FB.esc(r.status).replace(/\s/g, "")} ${FB.esc(r.priority)}" data-id="${FB.esc(r.id)}">
           <div class="fb-meta"><span class="fb-tag">${FB.esc(r.sectionLabel || "Whole page")}</span><span class="fb-tag">${FB.esc(r.type)}</span><span class="fb-tag">${FB.esc(r.priority)}</span></div>
           <p>${FB.esc(r.comment)}</p>
           <div class="fb-meta">${FB.esc(r.name || "Anonymous")} · ${FB.fmt(r.updated || r.created)}${r.updated ? " (edited)" : ""}</div>
           <div class="fb-ctl">
-            <select data-act="status">${FB.STATUSES.map((s) => `<option${s === r.status ? " selected" : ""}>${s}</option>`).join("")}</select>
+            <select data-act="status" aria-label="Status">${FB.STATUSES.map((s) => `<option${s === r.status ? " selected" : ""}>${s}</option>`).join("")}</select>
             ${r.section ? '<button data-act="goto">Show</button>' : ""}
-            <button data-act="edit">Edit</button><button data-act="del">Delete</button>
+            <button data-act="edit">Edit</button><button data-act="issue" title="Open as a GitHub issue">GitHub issue</button><button data-act="del">Delete</button>
           </div></div>`).join("") : '<p style="color:#888">No feedback yet. Be the first to comment on this page.</p>';
 
-      // Pins on sections showing open comment counts
       document.querySelectorAll(".fb-pin").forEach((p) => p.remove());
       const counts = {};
       items.forEach((r) => { if (r.section && r.status !== "Resolved") counts[r.section] = (counts[r.section] || 0) + 1; });
@@ -196,11 +282,12 @@
         el.appendChild(pin);
       });
     }
+    FB.onChange(render);
 
     function resetForm() {
       $("fb-edit-id").value = ""; $("fb-comment").value = ""; $("fb-section").value = "";
       $("fb-type").selectedIndex = 0; $("fb-priority").value = "Medium";
-      $("fb-save").textContent = "💾 Save feedback"; $("fb-reset").style.display = "none";
+      $("fb-save").textContent = "Save feedback"; $("fb-reset").style.display = "none";
     }
     $("fb-reset").onclick = resetForm;
 
@@ -210,42 +297,38 @@
       const name = $("fb-name").value.trim(); FB.setName(name);
       const secSel = $("fb-section");
       const now = new Date().toISOString();
-      const list = FB.load();
       const editId = $("fb-edit-id").value;
+      const existing = editId && FB.load().find((x) => x.id === editId);
       const data = { name, comment, type: $("fb-type").value, priority: $("fb-priority").value,
         section: secSel.value, sectionLabel: secSel.value ? secSel.options[secSel.selectedIndex].text : "" };
-      if (editId) {
-        const r = list.find((x) => x.id === editId); if (r) Object.assign(r, data, { updated: now });
-      } else {
-        list.push(Object.assign({ id: FB.uid(), page, pageTitle, status: "Open", created: now }, data));
-      }
-      FB.save(list); resetForm(); render();
-      msg(storageOK ? "Saved. Your feedback is stored in this browser. Use Export or Email to send it to the team." : "Saved for this visit only. Please export before leaving.");
+      FB.upsert(existing ? Object.assign({}, existing, data, { updated: now })
+        : Object.assign({ id: FB.uid(), page, pageTitle, status: "Open", created: now, updated: "" }, data));
+      resetForm();
+      msg(C.SHEET_URL ? "Saved and sent to the shared feedback sheet." : "Saved in this browser. Use Excel/CSV, Email or GitHub issue to share it.");
     });
 
     $("fb-items").addEventListener("click", (e) => {
       const btn = e.target.closest("button"); if (!btn) return;
       const id = btn.closest(".fb-item").dataset.id;
-      const list = FB.load(); const r = list.find((x) => x.id === id); if (!r) return;
-      if (btn.dataset.act === "del") {
-        if (confirm("Delete this comment?")) { FB.save(list.filter((x) => x.id !== id)); render(); }
-      } else if (btn.dataset.act === "edit") {
+      const r = FB.load().find((x) => x.id === id); if (!r) return;
+      const act = btn.dataset.act;
+      if (act === "del") { if (confirm("Delete this comment?")) FB.remove(id); }
+      else if (act === "issue") FB.issue(r);
+      else if (act === "edit") {
         $("fb-edit-id").value = r.id; $("fb-name").value = r.name; $("fb-comment").value = r.comment;
         $("fb-section").value = r.section || ""; $("fb-type").value = r.type; $("fb-priority").value = r.priority;
-        $("fb-save").textContent = "💾 Update feedback"; $("fb-reset").style.display = "inline-block"; $("fb-comment").focus();
-      } else if (btn.dataset.act === "goto") {
+        $("fb-save").textContent = "Update feedback"; $("fb-reset").style.display = "inline-block"; $("fb-comment").focus();
+      } else if (act === "goto") {
         const el = document.getElementById(r.section);
         if (el) { if (innerWidth < 800) close(); el.scrollIntoView({ behavior: "smooth", block: "center" }); el.classList.remove("fb-flash"); void el.offsetWidth; el.classList.add("fb-flash"); }
       }
     });
     $("fb-items").addEventListener("change", (e) => {
       if (e.target.dataset.act !== "status") return;
-      const id = e.target.closest(".fb-item").dataset.id;
-      const list = FB.load(); const r = list.find((x) => x.id === id);
-      if (r) { r.status = e.target.value; r.updated = new Date().toISOString(); FB.save(list); render(); }
+      const r = FB.load().find((x) => x.id === e.target.closest(".fb-item").dataset.id);
+      if (r) FB.upsert(Object.assign({}, r, { status: e.target.value, updated: new Date().toISOString() }));
     });
 
-    // Section picking mode
     const stopPick = () => document.body.classList.remove("fb-picking");
     $("fb-pick").onclick = () => { close(); document.body.classList.add("fb-picking"); };
     $("fb-cancel-pick").onclick = () => { stopPick(); open(); };
@@ -261,10 +344,8 @@
     $("fb-exp-csv").onclick = () => FB.exportCSV(FB.load());
     $("fb-mail").onclick = () => { const l = FB.load(); if (!l.length) return msg("There is no feedback to email yet."); FB.mailto(l); };
     $("fb-imp").onclick = () => $("fb-file").click();
-    $("fb-file").onchange = (e) => { const f = e.target.files[0]; if (f) FB.importJSON(f, (t) => { render(); msg(t); }); e.target.value = ""; };
+    $("fb-file").onchange = (e) => { const f = e.target.files[0]; if (f) FB.importJSON(f, msg); e.target.value = ""; };
 
-    // Keep multiple tabs in sync
-    window.addEventListener("storage", (e) => { if (e.key === KEY) render(); });
     if (location.hash === "#feedback") open();
     render();
   }

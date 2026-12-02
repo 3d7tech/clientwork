@@ -3,37 +3,48 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#15171a">
 <title>Mockup Feedback Overview | Rayman Healthcare Nigeria</title>
 <meta name="description" content="All reviewer feedback left on the Rayman Healthcare Nigeria mockup, with filters and export.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Kaisei+Opti:wght@400;700&family=Playball&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/style.css">
 </head>
 <body data-page="All Feedback" data-no-widget>
 <main>
 <section class="hero small">
+  <div class="hero-bg" style="background-image:url(images/lagos-bridge-night.jpg);background-position:center"></div>
   <div class="wrap"><span class="script">Review hub</span><h1>Mockup feedback</h1>
-  <p>Every comment left on any page of this mockup. Filter, update status, and export the list to share with the build team.</p></div>
+  <p>Every comment left on any page of this mockup. Filter, update status, and export the list to share with the build team.</p><div class="crumbs"><a href="index.html">Home</a> &nbsp;/&nbsp; All Feedback</div></div>
 </section>
 <section class="section">
   <div class="wrap">
     <div class="card" style="margin-bottom:24px;font-family:system-ui,sans-serif;font-size:15px">
-      <strong>How feedback is saved:</strong> comments are stored in <em>this browser</em> on this device. To share them, use <b>Export</b> (JSON or CSV) or <b>Email</b>. To combine feedback from several reviewers, <b>Import</b> their JSON files here; duplicates are merged automatically.
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:center">
+        <div><strong>Where feedback is saved</strong><br><span id="sync-status"></span></div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn outline" id="x-refresh" style="display:none">↻ Refresh from sheet</button><a class="btn outline" id="x-sheet" target="_blank" rel="noopener" style="display:none">Open Google Sheet ↗</a></div>
+      </div>
+      <ul class="ticks" style="margin:18px 0 0;font-size:14px">
+        <li><b>Google Sheet:</b> when connected, every comment from every reviewer is saved to one shared sheet automatically.</li>
+        <li><b>GitHub Issues:</b> turn a single comment, or the whole filtered list, into an issue for the build team.</li>
+        <li><b>Files:</b> export to Excel (CSV) or JSON, and import other reviewers' JSON files to merge them.</li>
+      </ul>
     </div>
     <div id="fb-tools" style="display:flex;flex-wrap:wrap;gap:10px;align-items:end;font-family:system-ui,sans-serif;margin-bottom:18px">
-      <label style="font-size:13px;font-weight:600">Page<br><select id="f-page" style="padding:8px;border-radius:6px;border:1px solid #ccc"><option value="">All pages</option></select></label>
-      <label style="font-size:13px;font-weight:600">Status<br><select id="f-status" style="padding:8px;border-radius:6px;border:1px solid #ccc"><option value="">All</option><option>Open</option><option>In progress</option><option>Resolved</option></select></label>
-      <label style="font-size:13px;font-weight:600">Priority<br><select id="f-pri" style="padding:8px;border-radius:6px;border:1px solid #ccc"><option value="">All</option><option>High</option><option>Medium</option><option>Low</option></select></label>
+      <label style="font-size:13px;font-weight:600">Page<br><select id="f-page" style="padding:10px;border:1px solid var(--line);font:14px var(--sans);background:#fff"><option value="">All pages</option></select></label>
+      <label style="font-size:13px;font-weight:600">Status<br><select id="f-status" style="padding:10px;border:1px solid var(--line);font:14px var(--sans);background:#fff"><option value="">All</option><option>Open</option><option>In progress</option><option>Resolved</option></select></label>
+      <label style="font-size:13px;font-weight:600">Priority<br><select id="f-pri" style="padding:10px;border:1px solid var(--line);font:14px var(--sans);background:#fff"><option value="">All</option><option>High</option><option>Medium</option><option>Low</option></select></label>
       <span style="flex:1"></span>
       <button class="btn outline" id="x-json">⬇ Export JSON</button>
-      <button class="btn outline" id="x-csv">⬇ Export CSV</button>
+      <button class="btn outline" id="x-csv">⬇ Excel / CSV</button>
       <button class="btn outline" id="x-mail">✉ Email</button>
+      <button class="btn outline" id="x-issue">GitHub issue (list)</button>
       <button class="btn" id="x-imp">⬆ Import JSON</button>
       <input type="file" id="x-file" accept=".json,application/json" hidden>
     </div>
     <p id="x-msg" class="notice"></p>
     <div style="overflow-x:auto">
-      <table id="fb-table" style="width:100%;border-collapse:collapse;font:14px/1.5 system-ui,sans-serif;min-width:760px">
+      <table id="fb-table" style="width:100%;border-collapse:collapse;font:14px/1.5 var(--sans);min-width:820px;background:#fff">
         <thead><tr style="background:var(--charcoal);color:#fff;text-align:left">
           <th style="padding:10px">Page / section</th><th style="padding:10px">Comment</th><th style="padding:10px">Type</th><th style="padding:10px">Priority</th><th style="padding:10px">By / date</th><th style="padding:10px">Status</th><th style="padding:10px"></th></tr></thead>
         <tbody></tbody>
@@ -44,7 +55,7 @@
 </section>
 <script>
 document.addEventListener("DOMContentLoaded", function () {
-  const FB = window.RHFeedback, $ = (id) => document.getElementById(id);
+  const FB = window.RHFeedback, C = FB.config, $ = (id) => document.getElementById(id);
   const tb = document.querySelector("#fb-table tbody");
   const show = (t) => { const m = $("x-msg"); m.textContent = t; m.style.display = "block"; setTimeout(() => (m.style.display = "none"), 4000); };
   function filtered() {
@@ -56,6 +67,7 @@ document.addEventListener("DOMContentLoaded", function () {
     const pages = [...new Map(all.map((r) => [r.page, r.pageTitle])).entries()];
     $("f-page").innerHTML = '<option value="">All pages</option>' + pages.map(([p, t]) => `<option value="${FB.esc(p)}"${p === sel ? " selected" : ""}>${FB.esc(t)}</option>`).join("");
     const rows = filtered();
+    $("sync-status").textContent = C.SHEET_URL ? FB.statusLabel() : "Shared Google Sheet not connected yet: comments are saved in each reviewer's browser. Use the buttons below to export or share them.";
     $("fb-empty").style.display = all.length ? "none" : "block";
     tb.innerHTML = rows.map((r) => `<tr data-id="${FB.esc(r.id)}" style="border-bottom:1px solid var(--line);vertical-align:top">
       <td style="padding:10px"><a href="${FB.esc(r.page)}#feedback"><b>${FB.esc(r.pageTitle)}</b></a><br><span style="color:#777">${FB.esc(r.sectionLabel || "Whole page")}</span></td>
@@ -64,18 +76,24 @@ document.addEventListener("DOMContentLoaded", function () {
       <td style="padding:10px;${r.priority === "High" ? "color:#c0392b;font-weight:700" : ""}">${FB.esc(r.priority)}</td>
       <td style="padding:10px">${FB.esc(r.name || "Anonymous")}<br><span style="color:#777">${FB.fmt(r.created)}</span></td>
       <td style="padding:10px"><select data-act="status" style="padding:4px;border-radius:4px">${FB.STATUSES.map((s) => `<option${s === r.status ? " selected" : ""}>${s}</option>`).join("")}</select></td>
-      <td style="padding:10px"><button data-act="del" style="border:1px solid #ccc;background:#fff;border-radius:4px;padding:4px 8px;cursor:pointer">Delete</button></td></tr>`).join("");
+      <td style="padding:10px;white-space:nowrap"><button data-act="issue" style="border:1px solid #ccc;background:#fff;padding:4px 8px;cursor:pointer;margin-right:4px">Issue</button><button data-act="del" style="border:1px solid #ccc;background:#fff;padding:4px 8px;cursor:pointer">Delete</button></td></tr>`).join("");
   }
   ["f-page", "f-status", "f-pri"].forEach((id) => ($(id).onchange = render));
   tb.addEventListener("change", (e) => {
     if (e.target.dataset.act !== "status") return;
     const id = e.target.closest("tr").dataset.id, list = FB.load(), r = list.find((x) => x.id === id);
-    if (r) { r.status = e.target.value; r.updated = new Date().toISOString(); FB.save(list); render(); }
+    if (r) FB.upsert(Object.assign({}, r, { status: e.target.value, updated: new Date().toISOString() }));
   });
   tb.addEventListener("click", (e) => {
-    if (e.target.dataset.act !== "del" || !confirm("Delete this comment?")) return;
-    const id = e.target.closest("tr").dataset.id; FB.save(FB.load().filter((x) => x.id !== id)); render();
+    const act = e.target.dataset.act; if (!act) return;
+    const id = e.target.closest("tr").dataset.id;
+    if (act === "issue") { const r = FB.load().find((x) => x.id === id); if (r) FB.issue(r); }
+    if (act === "del" && confirm("Delete this comment?")) FB.remove(id);
   });
+  $("x-issue").onclick = () => { const l = filtered(); l.length ? FB.issueAll(l) : show("Nothing to send."); };
+  if (C.SHEET_URL) { $("x-refresh").style.display = "inline-flex"; $("x-refresh").onclick = () => FB.pull(); }
+  if (C.SHEET_VIEW_URL) { $("x-sheet").href = C.SHEET_VIEW_URL; $("x-sheet").style.display = "inline-flex"; }
+  FB.onChange(render);
   $("x-json").onclick = () => FB.exportJSON(filtered());
   $("x-csv").onclick = () => FB.exportCSV(filtered());
   $("x-mail").onclick = () => { const l = filtered(); l.length ? FB.mailto(l) : show("Nothing to email."); };
