@@ -11,19 +11,31 @@ Every page has a **💬 Feedback** button (bottom right). Reviewers can comment 
 ### Where feedback is saved
 | Option | How | Shared automatically? |
 |---|---|---|
-| **Google Sheet** (recommended) | Every save, edit, status change and delete goes to one sheet. All reviewers see everyone's comments. | ✅ Yes, once set up |
+| **Project repository** (recommended) | Every save, edit, status change and delete is committed to [`feedback/feedback.json`](feedback/feedback.json). Reviewers see everyone's comments, and you can hand the file to a coding agent ([format and agent prompt](feedback/README.md)). | ✅ Yes, once the relay is set up |
 | **GitHub Issues** | "GitHub issue" on a comment, or "GitHub issue (list)" on the hub, opens a pre-filled issue in `3d7tech/clientwork`. | Needs a GitHub login |
 | **Excel / CSV, JSON files** | Export from any page or the hub. Import JSON files to merge feedback from several reviewers. | Manual |
 
-Comments are always kept in the reviewer's browser too, so nothing is lost if they're offline.
+Comments are always kept in the reviewer's browser too. If the relay can't be reached, they upload automatically on the reviewer's next visit.
 
-### Connecting the Google Sheet (about 2 minutes, one time)
-1. Create a Google Sheet, e.g. "Rayman NG - Mockup Feedback".
-2. **Extensions → Apps Script**. Replace the sample code with [`feedback-sheet/Code.gs`](feedback-sheet/Code.gs) and save.
-3. **Deploy → New deployment → Web app**. Set *Execute as:* **Me** and *Who has access:* **Anyone**. Deploy, authorise, and copy the **Web app URL** (it ends in `/exec`).
-4. In `assets/feedback.js`, paste it into `SHEET_URL`. Optionally paste the sheet's own link into `SHEET_VIEW_URL` so the hub shows an "Open Google Sheet" button. Commit and push.
+### Setting up repository saving (about 10 minutes, one time)
+A static site can't write to GitHub on its own: that needs a token, and a token in a public page would let anyone take control of the repo. A small free **Cloudflare Worker** ([`feedback-relay/worker.js`](feedback-relay/worker.js)) holds the token privately and commits comments for the site.
 
-Note: the web-app URL is visible in the page source, so anyone who has the mockup link could post to the sheet. That's fine for a private review, but don't reuse the sheet for anything sensitive.
+1. **Create a GitHub token.** GitHub → Settings → Developer settings → Fine-grained tokens → Generate new token.
+   - Repository access: **Only select repositories** → `3d7tech/clientwork`
+   - Permissions: **Contents: Read and write** (nothing else)
+   - If `3d7tech` is an organisation, an owner may need to approve the token.
+2. **Create the Worker.** In the [Cloudflare dashboard](https://dash.cloudflare.com/) (free account), go to Workers & Pages → Create → Create Worker → name it `rayman-feedback` → Deploy → Edit code. Replace the code with `feedback-relay/worker.js` and click Deploy.
+3. **Add the settings.** Worker → Settings → Variables and Secrets:
+   | Name | Type | Value |
+   |---|---|---|
+   | `GITHUB_TOKEN` | **Secret** | the token from step 1 |
+   | `GITHUB_REPO` | Text | `3d7tech/clientwork` |
+   | `GITHUB_BRANCH` | Text | the branch GitHub Pages serves from (e.g. `main`) |
+   | `FEEDBACK_PATH` | Text | `raymanhealthcareng/feedback/feedback.json` |
+   | `ALLOWED_ORIGINS` | Text | `https://3d7tech.github.io` |
+4. **Connect the site.** Copy the Worker URL (e.g. `https://rayman-feedback.<you>.workers.dev`) into `FEEDBACK_API` in `assets/feedback.js`, and set `GITHUB_BRANCH` there to the same branch. Commit and push.
+
+Each comment becomes a small commit by the token's owner, so expect frequent "Mockup feedback: …" commits on that branch while reviews are active. Anyone with the mockup link can post comments (they are validated and size-limited), so only share the link with reviewers.
 
 ## Editing
 - Contact details and navigation: `assets/site.js` (`SITE` and `NAV`). The header and footer are injected from there.

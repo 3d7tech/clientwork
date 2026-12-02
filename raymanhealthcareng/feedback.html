@@ -22,10 +22,10 @@
     <div class="card" style="margin-bottom:24px;font-family:system-ui,sans-serif;font-size:15px">
       <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:center">
         <div><strong>Where feedback is saved</strong><br><span id="sync-status"></span></div>
-        <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn outline" id="x-refresh" style="display:none">↻ Refresh from sheet</button><a class="btn outline" id="x-sheet" target="_blank" rel="noopener" style="display:none">Open Google Sheet ↗</a></div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn outline" id="x-refresh" style="display:none">↻ Refresh</button><a class="btn" id="x-file" target="_blank" rel="noopener" style="display:none">View feedback.json on GitHub ↗</a></div>
       </div>
       <ul class="ticks" style="margin:18px 0 0;font-size:14px">
-        <li><b>Google Sheet:</b> when connected, every comment from every reviewer is saved to one shared sheet automatically.</li>
+        <li><b>Project repository:</b> when connected, every comment from every reviewer is saved automatically to <code>raymanhealthcareng/feedback/feedback.json</code> in GitHub, ready for the build team or a coding agent.</li>
         <li><b>GitHub Issues:</b> turn a single comment, or the whole filtered list, into an issue for the build team.</li>
         <li><b>Files:</b> export to Excel (CSV) or JSON, and import other reviewers' JSON files to merge them.</li>
       </ul>
@@ -40,7 +40,7 @@
       <button class="btn outline" id="x-mail">✉ Email</button>
       <button class="btn outline" id="x-issue">GitHub issue (list)</button>
       <button class="btn" id="x-imp">⬆ Import JSON</button>
-      <input type="file" id="x-file" accept=".json,application/json" hidden>
+      <input type="file" id="x-upload" accept=".json,application/json" hidden>
     </div>
     <p id="x-msg" class="notice"></p>
     <div style="overflow-x:auto">
@@ -67,7 +67,7 @@ document.addEventListener("DOMContentLoaded", function () {
     const pages = [...new Map(all.map((r) => [r.page, r.pageTitle])).entries()];
     $("f-page").innerHTML = '<option value="">All pages</option>' + pages.map(([p, t]) => `<option value="${FB.esc(p)}"${p === sel ? " selected" : ""}>${FB.esc(t)}</option>`).join("");
     const rows = filtered();
-    $("sync-status").textContent = C.SHEET_URL ? FB.statusLabel() : "Shared Google Sheet not connected yet: comments are saved in each reviewer's browser. Use the buttons below to export or share them.";
+    $("sync-status").textContent = C.FEEDBACK_API ? FB.statusLabel() : "Repository saving isn't connected yet, so comments are saved in each reviewer's browser. Use the buttons below to export or share them.";
     $("fb-empty").style.display = all.length ? "none" : "block";
     tb.innerHTML = rows.map((r) => `<tr data-id="${FB.esc(r.id)}" style="border-bottom:1px solid var(--line);vertical-align:top">
       <td style="padding:10px"><a href="${FB.esc(r.page)}#feedback"><b>${FB.esc(r.pageTitle)}</b></a><br><span style="color:#777">${FB.esc(r.sectionLabel || "Whole page")}</span></td>
@@ -91,14 +91,13 @@ document.addEventListener("DOMContentLoaded", function () {
     if (act === "del" && confirm("Delete this comment?")) FB.remove(id);
   });
   $("x-issue").onclick = () => { const l = filtered(); l.length ? FB.issueAll(l) : show("Nothing to send."); };
-  if (C.SHEET_URL) { $("x-refresh").style.display = "inline-flex"; $("x-refresh").onclick = () => FB.pull(); }
-  if (C.SHEET_VIEW_URL) { $("x-sheet").href = C.SHEET_VIEW_URL; $("x-sheet").style.display = "inline-flex"; }
+  if (C.FEEDBACK_API) { $("x-refresh").style.display = "inline-flex"; $("x-refresh").onclick = () => FB.pull(); $("x-file").href = FB.fileUrl(); $("x-file").style.display = "inline-flex"; }
   FB.onChange(render);
   $("x-json").onclick = () => FB.exportJSON(filtered());
   $("x-csv").onclick = () => FB.exportCSV(filtered());
   $("x-mail").onclick = () => { const l = filtered(); l.length ? FB.mailto(l) : show("Nothing to email."); };
-  $("x-imp").onclick = () => $("x-file").click();
-  $("x-file").onchange = (e) => { const f = e.target.files[0]; if (f) FB.importJSON(f, (t) => { render(); show(t); }); e.target.value = ""; };
+  $("x-imp").onclick = () => $("x-upload").click();
+  $("x-upload").onchange = (e) => { const f = e.target.files[0]; if (f) FB.importJSON(f, (t) => { render(); show(t); }); e.target.value = ""; };
   window.addEventListener("storage", render);
   render();
 });

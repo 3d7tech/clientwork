@@ -1,14 +1,16 @@
 /* Mockup feedback widget - Rayman Healthcare Nigeria
    Saving options:
-   1. Shared Google Sheet (automatic, everyone sees everyone's comments) - set SHEET_URL below.
-      Setup instructions: raymanhealthcareng/feedback-sheet/Code.gs
-   2. GitHub Issues - "Create issue" opens a pre-filled issue on GITHUB_REPO (reviewer needs a GitHub login).
+   1. Project repository (automatic, shared): every comment is saved to
+      raymanhealthcareng/feedback/feedback.json in GitHub via a small relay
+      (raymanhealthcareng/feedback-relay/worker.js). Set FEEDBACK_API below once the relay is deployed.
+   2. GitHub Issues - "GitHub issue" opens a pre-filled issue on GITHUB_REPO (reviewer needs a GitHub login).
    3. Files - export JSON / CSV (opens in Excel), import JSON to merge.
    Comments are always also kept in the reviewer's browser (localStorage) so nothing is lost offline. */
 const FEEDBACK_CONFIG = Object.assign({
-  SHEET_URL: "",       // Google Apps Script web-app URL ending in /exec
-  SHEET_VIEW_URL: "",  // optional: link to the Google Sheet itself, shown on the feedback hub
+  FEEDBACK_API: "",                     // Cloudflare Worker URL, e.g. https://rayman-feedback.<you>.workers.dev
   GITHUB_REPO: "3d7tech/clientwork",
+  GITHUB_BRANCH: "main",                // branch the relay commits to (used for the "View feedback.json" link)
+  FEEDBACK_PATH: "raymanhealthcareng/feedback/feedback.json",
 }, window.RH_FEEDBACK_CONFIG || {}); // optional override, used for testing
 
 (function () {
@@ -21,7 +23,7 @@ const FEEDBACK_CONFIG = Object.assign({
 
   const FB = {
     config: C,
-    sheetStatus: C.SHEET_URL ? "connecting" : "off", // off | connecting | ok | error
+    syncStatus: C.FEEDBACK_API ? "connecting" : "off", // off | connecting | ok | error
     onChange(fn) { listeners.push(fn); },
     emit() { listeners.forEach((fn) => { try { fn(); } catch (e) {} }); },
 
@@ -45,57 +47,75 @@ const FEEDBACK_CONFIG = Object.assign({
     PRIORITIES: ["Low", "Medium", "High"],
     STATUSES: ["Open", "In progress", "Resolved"],
 
-    /* ---------- record operations (local + sheet) ---------- */
+    /* ---------- record operations (local + repository) ---------- */
     upsert(item) {
       const list = FB.load();
+      const next = Object.assign({}, item, { synced: false });
       const i = list.findIndex((x) => x.id === item.id);
-      if (i >= 0) list[i] = item; else list.push(item);
-      FB.save(list); FB.push("upsert", [item]); FB.emit();
+      if (i >= 0) list[i] = next; else list.push(next);
+      FB.save(list); FB.emit(); FB.push("upsert", [next]);
     },
     remove(id) {
       const list = FB.load(); const item = list.find((x) => x.id === id);
-      FB.save(list.filter((x) => x.id !== id));
-      if (item) FB.push("delete", [item]);
-      FB.emit();
+      FB.save(list.filter((x) => x.id !== id)); FB.emit();
+      if (item && item.synced) FB.push("delete", [item]);
+    },
+    strip(x) { const { synced, ...rest } = x; return rest; },
+    markSynced(ids) {
+      const list = FB.load(); let changed = false;
+      list.forEach((x) => { if (ids.has(x.id) && !x.synced) { x.synced = true; changed = true; } });
+      if (changed) FB.save(list);
     },
 
-    /* ---------- Google Sheet sync ---------- */
+    /* ---------- repository sync via the feedback relay ---------- */
     push(action, items) {
-      if (!C.SHEET_URL || !items.length) return Promise.resolve();
-      // text/plain + no-cors avoids a CORS preflight, which Apps Script cannot answer.
-      return fetch(C.SHEET_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({ action, items }) })
-        .then(() => { FB.sheetStatus = "ok"; FB.emit(); })
-        .catch(() => { FB.sheetStatus = "error"; FB.emit(); });
+      if (!C.FEEDBACK_API || !items.length) return Promise.resolve(false);
+      FB.syncStatus = "saving"; FB.emit();
+      return fetch(C.FEEDBACK_API, { method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action, items: items.map(FB.strip) }) })
+        .then((r) => r.json().catch(() => ({})).then((d) => { if (!r.ok || !d.ok) throw new Error(d.error || r.status); }))
+        .then(() => { if (action === "upsert") FB.markSynced(new Set(items.map((x) => x.id))); FB.syncStatus = "ok"; FB.emit(); return true; })
+        .catch(() => { FB.syncStatus = "error"; FB.emit(); return false; });
     },
     pull() {
-      if (!C.SHEET_URL) return Promise.resolve(false);
-      FB.sheetStatus = "connecting"; FB.emit();
-      return fetch(C.SHEET_URL + (C.SHEET_URL.includes("?") ? "&" : "?") + "t=" + Date.now())
+      if (!C.FEEDBACK_API) return Promise.resolve(false);
+      FB.syncStatus = "connecting"; FB.emit();
+      return fetch(C.FEEDBACK_API, { cache: "no-store" })
         .then((r) => r.json())
         .then((data) => {
-          const remote = (data && data.items) || [];
-          const local = FB.load();
-          const byId = new Map(local.map((x) => [x.id, x]));
-          const remoteIds = new Set();
-          remote.forEach((r) => {
-            remoteIds.add(r.id);
-            const cur = byId.get(r.id);
-            if (r.deleted === "yes") { byId.delete(r.id); return; }
-            delete r.deleted;
-            if (!cur || (r.updated || r.created) >= (cur.updated || cur.created)) byId.set(r.id, r);
+          if (!data || !data.ok) throw new Error("bad response");
+          const remote = new Map((data.items || []).map((x) => [x.id, x]));
+          const merged = [];
+          const toUpload = [];
+          FB.load().forEach((x) => {
+            const r = remote.get(x.id);
+            if (!r) {
+              if (x.synced) return;            // was saved before, now gone from the repo: deleted by someone else
+              toUpload.push(x); merged.push(x); // never reached the repo yet: keep and upload
+            } else if (!x.synced && (x.updated || x.created) > (r.updated || r.created)) {
+              toUpload.push(x); merged.push(x); // local edit not uploaded yet
+            } else merged.push(Object.assign({}, r, { synced: true }));
+            remote.delete(x.id);
           });
-          // Upload anything saved locally that the sheet doesn't have yet (offline saves, imports).
-          const missing = local.filter((x) => !remoteIds.has(x.id));
-          FB.save([...byId.values()]);
-          FB.sheetStatus = "ok"; FB.emit();
-          if (missing.length) FB.push("upsert", missing);
+          remote.forEach((r) => merged.push(Object.assign({}, r, { synced: true })));
+          FB.save(merged);
+          FB.syncStatus = "ok"; FB.emit();
+          if (toUpload.length) FB.push("upsert", toUpload);
           return true;
         })
-        .catch(() => { FB.sheetStatus = "error"; FB.emit(); return false; });
+        .catch(() => { FB.syncStatus = "error"; FB.emit(); return false; });
     },
+    unsyncedCount() { return C.FEEDBACK_API ? FB.load().filter((x) => !x.synced).length : 0; },
+    fileUrl() { return `https://github.com/${C.GITHUB_REPO}/blob/${encodeURIComponent(C.GITHUB_BRANCH).replace(/%2F/g, "/")}/${C.FEEDBACK_PATH}`; },
     statusLabel() {
-      return { off: "Saved in this browser only", connecting: "Connecting to shared sheet…", ok: "✓ Synced to shared Google Sheet", error: "⚠ Sheet unreachable: saved in this browser" }[FB.sheetStatus];
+      const n = FB.unsyncedCount();
+      return {
+        off: "Saved in this browser only (repository saving not connected yet)",
+        connecting: "Loading shared feedback…",
+        saving: "Saving to the project repository…",
+        ok: n ? `✓ Connected · ${n} comment(s) waiting to upload` : "✓ Saved to the project repository (feedback.json)",
+        error: "⚠ Couldn't reach the repository. Saved in this browser and will retry next visit.",
+      }[FB.syncStatus];
     },
 
     /* ---------- files ---------- */
@@ -111,7 +131,7 @@ const FEEDBACK_CONFIG = Object.assign({
       document.body.appendChild(a); a.click(); a.remove();
       setTimeout(() => URL.revokeObjectURL(a.href), 1000);
     },
-    exportJSON(list) { FB.download(`rayman-ng-feedback-${FB.stamp()}.json`, JSON.stringify(list, null, 2), "application/json"); },
+    exportJSON(list) { FB.download(`rayman-ng-feedback-${FB.stamp()}.json`, JSON.stringify(list.map(FB.strip), null, 2), "application/json"); },
     exportCSV(list) { FB.download(`rayman-ng-feedback-${FB.stamp()}.csv`, "﻿" + FB.toCSV(list), "text/csv"); },
     importJSON(file, done) {
       const r = new FileReader();
@@ -127,8 +147,8 @@ const FEEDBACK_CONFIG = Object.assign({
             const cur = byId.get(x.id);
             if (!cur || (x.updated || x.created) > (cur.updated || cur.created)) { byId.set(x.id, x); changed.push(x); }
           });
-          FB.save([...byId.values()]);
-          FB.push("upsert", changed); FB.emit();
+          FB.save([...byId.values()].map((x) => changed.includes(x) ? Object.assign({}, x, { synced: false }) : x));
+          FB.emit(); FB.push("upsert", changed.map((x) => Object.assign({}, x, { synced: false })));
           done(`Imported ${changed.length} comment${changed.length === 1 ? "" : "s"}.`);
         } catch (e) { done("That file couldn't be read. Please choose a feedback .json export."); }
       };
@@ -167,7 +187,7 @@ const FEEDBACK_CONFIG = Object.assign({
   .fb-panel.open{transform:none;visibility:visible;box-shadow:-20px 0 60px rgba(0,0,0,.25);transition:transform .3s cubic-bezier(.2,.8,.2,1)}.fb-head{background:#15171a;color:#fff;padding:18px 22px;display:flex;justify-content:space-between;align-items:center}
   .fb-head h3{margin:0;color:#fff;font:500 22px "Cormorant Garamond",Georgia,serif}.fb-head small{display:block;color:#e2b877;font:600 11px Manrope,system-ui;letter-spacing:.14em;text-transform:uppercase;margin-top:2px}
   .fb-x{background:none;border:0;color:#fff;font-size:28px;cursor:pointer;line-height:1;opacity:.8}.fb-x:hover{opacity:1}
-  .fb-sync{font-size:12px;padding:7px 22px;background:#f6f1e8;color:#6b5634;border-bottom:1px solid #ece3d3}.fb-sync.ok{background:#e9f4ee;color:#0e5a3a}.fb-sync.error{background:#fff3cd;color:#7a5a00}
+  .fb-sync{font-size:12px;padding:7px 22px;background:#f6f1e8;color:#6b5634;border-bottom:1px solid #ece3d3}.fb-sync.ok{background:#e9f4ee;color:#0e5a3a}.fb-sync.error{background:#fff3cd;color:#7a5a00}.fb-sync.saving,.fb-sync.connecting{background:#f6f1e8}
   .fb-body{overflow:auto;padding:18px 22px;flex:1}.fb-body label{display:block;font-weight:700;margin:12px 0 5px;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#6b6e73}
   .fb-body input,.fb-body select,.fb-body textarea{width:100%;padding:10px 12px;border:1px solid #ddd6cb;border-radius:4px;font:14px Manrope,system-ui;box-sizing:border-box;background:#fff;color:#23262b}
   .fb-body input:focus,.fb-body select:focus,.fb-body textarea:focus{outline:none;border-color:#c8923c;box-shadow:0 0 0 3px rgba(200,146,60,.15)}
@@ -194,7 +214,7 @@ const FEEDBACK_CONFIG = Object.assign({
   .fb-flash{animation:fbflash 1.6s ease}@keyframes fbflash{0%,60%{box-shadow:inset 0 0 0 4px #c8923c}100%{box-shadow:none}}`;
 
   function init() {
-    if (C.SHEET_URL) FB.pull();
+    if (C.FEEDBACK_API) FB.pull();
     window.addEventListener("storage", (e) => { if (e.key === KEY) FB.emit(); });
     if (document.body.dataset.noWidget !== undefined) return; // feedback hub renders its own UI
 
@@ -215,7 +235,7 @@ const FEEDBACK_CONFIG = Object.assign({
         <div class="fb-head"><div><small>Feedback on this page</small><h3>${FB.esc(pageTitle)}</h3></div><button class="fb-x" id="fb-close" aria-label="Close">×</button></div>
         <div class="fb-sync" id="fb-sync"></div>
         <div class="fb-body">
-          <div class="fb-warn" id="fb-storage" style="display:none">Your browser is blocking local storage. Comments will only be kept if the shared sheet is connected, or if you export them.</div>
+          <div class="fb-warn" id="fb-storage" style="display:none">Your browser is blocking local storage. Comments will only be kept if repository saving is connected, or if you export them.</div>
           <form id="fb-form">
             <input type="hidden" id="fb-edit-id">
             <label for="fb-name">Your name</label><input id="fb-name" placeholder="e.g. Client / Project manager" autocomplete="name">
@@ -259,10 +279,10 @@ const FEEDBACK_CONFIG = Object.assign({
       $("fb-count").textContent = items.filter((x) => x.status !== "Resolved").length;
       $("fb-n").textContent = items.length;
       $("fb-storage").style.display = FB.storageOK() ? "none" : "block";
-      const sync = $("fb-sync"); sync.textContent = FB.statusLabel(); sync.className = "fb-sync " + FB.sheetStatus;
+      const sync = $("fb-sync"); sync.textContent = FB.statusLabel(); sync.className = "fb-sync " + FB.syncStatus;
       $("fb-items").innerHTML = items.length ? items.map((r) => `
         <div class="fb-item ${FB.esc(r.status).replace(/\s/g, "")} ${FB.esc(r.priority)}" data-id="${FB.esc(r.id)}">
-          <div class="fb-meta"><span class="fb-tag">${FB.esc(r.sectionLabel || "Whole page")}</span><span class="fb-tag">${FB.esc(r.type)}</span><span class="fb-tag">${FB.esc(r.priority)}</span></div>
+          <div class="fb-meta"><span class="fb-tag">${FB.esc(r.sectionLabel || "Whole page")}</span><span class="fb-tag">${FB.esc(r.type)}</span><span class="fb-tag">${FB.esc(r.priority)}</span>${C.FEEDBACK_API && !r.synced ? '<span class="fb-tag" title="Will upload when the repository is reachable">not uploaded yet</span>' : ""}</div>
           <p>${FB.esc(r.comment)}</p>
           <div class="fb-meta">${FB.esc(r.name || "Anonymous")} · ${FB.fmt(r.updated || r.created)}${r.updated ? " (edited)" : ""}</div>
           <div class="fb-ctl">
@@ -304,7 +324,7 @@ const FEEDBACK_CONFIG = Object.assign({
       FB.upsert(existing ? Object.assign({}, existing, data, { updated: now })
         : Object.assign({ id: FB.uid(), page, pageTitle, status: "Open", created: now, updated: "" }, data));
       resetForm();
-      msg(C.SHEET_URL ? "Saved and sent to the shared feedback sheet." : "Saved in this browser. Use Excel/CSV, Email or GitHub issue to share it.");
+      msg(C.FEEDBACK_API ? "Saved. It will appear in the project repository within a few seconds." : "Saved in this browser. Use Excel/CSV, Email or GitHub issue to share it.");
     });
 
     $("fb-items").addEventListener("click", (e) => {
