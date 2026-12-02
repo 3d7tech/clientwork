@@ -13,6 +13,18 @@ const FEEDBACK_CONFIG = Object.assign({
 (function () {
   const KEY = "rhng-mockup-feedback-v1";
   const NAME_KEY = "rhng-mockup-reviewer";
+  const DELETED_KEY = "rhng-mockup-deleted-v1";
+  // The feedback service's storage can return a slightly older copy for up to about a minute after
+  // a change. For this long after saving or deleting, trust this browser's version instead.
+  const GRACE_MS = 3 * 60 * 1000;
+  const recentDeletes = () => {
+    try {
+      const d = JSON.parse(localStorage.getItem(DELETED_KEY) || "{}"), now = Date.now();
+      Object.keys(d).forEach((id) => { if (now - d[id] > GRACE_MS) delete d[id]; });
+      return d;
+    } catch (e) { return {}; }
+  };
+  const rememberDelete = (id) => { try { const d = recentDeletes(); d[id] = Date.now(); localStorage.setItem(DELETED_KEY, JSON.stringify(d)); } catch (e) {} };
   const C = FEEDBACK_CONFIG;
   let memory = [];
   let storageOK = true;
@@ -54,13 +66,14 @@ const FEEDBACK_CONFIG = Object.assign({
     },
     remove(id) {
       const list = FB.load(); const item = list.find((x) => x.id === id);
+      rememberDelete(id);
       FB.save(list.filter((x) => x.id !== id)); FB.emit();
       if (item && item.synced) FB.push("delete", [item]);
     },
-    strip(x) { const { synced, ...rest } = x; return rest; },
+    strip(x) { const { synced, syncedAt, ...rest } = x; return rest; },
     markSynced(ids) {
       const list = FB.load(); let changed = false;
-      list.forEach((x) => { if (ids.has(x.id) && !x.synced) { x.synced = true; changed = true; } });
+      list.forEach((x) => { if (ids.has(x.id) && !x.synced) { x.synced = true; x.syncedAt = Date.now(); changed = true; } });
       if (changed) FB.save(list);
     },
 
@@ -81,13 +94,17 @@ const FEEDBACK_CONFIG = Object.assign({
         .then((r) => r.json())
         .then((data) => {
           if (!data || !data.ok) throw new Error("bad response");
-          const remote = new Map((data.items || []).map((x) => [x.id, x]));
+          const deleted = recentDeletes();
+          const remote = new Map((data.items || []).filter((x) => !deleted[x.id]).map((x) => [x.id, x]));
           const merged = [];
           const toUpload = [];
           FB.load().forEach((x) => {
             const r = remote.get(x.id);
             if (!r) {
-              if (x.synced) return;            // was saved before, now gone from the repo: deleted by someone else
+              // Saved earlier but missing now: deleted by someone else, unless it was saved moments ago
+              // and the service just hasn't caught up yet.
+              if (x.synced && Date.now() - (x.syncedAt || 0) > GRACE_MS) return;
+              if (x.synced) { merged.push(x); return; }
               toUpload.push(x); merged.push(x); // never reached the repo yet: keep and upload
             } else if (!x.synced && (x.updated || x.created) > (r.updated || r.created)) {
               toUpload.push(x); merged.push(x); // local edit not uploaded yet
