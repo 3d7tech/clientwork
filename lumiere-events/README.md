@@ -6,11 +6,11 @@ A static, mobile-friendly mock-up of the LuxeLumiere website (folder kept as `lu
 
 ```
 lumiere-events/
-├── index.html               Home (hero, what we do, occasions, how it works, packages, gallery, why LuxeLumiere, FAQ, enquiry CTA)
+├── index.html               Home (full-bleed hero, how it works, occasion cards, why LuxeLumiere, to-scale screen drawing, packages, set-up reassurance, enquiry CTA)
 ├── about.html               Story, approach, the display and its specs, coverage, "Reviews coming soon"
-├── services.html            All services, what every hire includes, planners/venues/florists
-├── packages.html            Classic, Signature, Prestige, inclusions, additional charges
-├── gallery.html             Concept illustrations, each labelled "Concept illustration"
+├── services.html            Occasion rows with images, all services, what every hire includes, add-ons, planners/venues/florists
+├── packages.html            Classic, Signature, Prestige, comparison table, inclusions, add-ons and extras
+├── gallery.html             Concept images with filter by occasion and a keyboard-friendly lightbox
 ├── how-it-works.html        Six-step process, venue requirements, content tips
 ├── faq.html                 Grouped questions (native <details>, no JS needed)
 ├── booking-enquiry.html     Enquiry form (mock-up only, sends nothing)
@@ -21,9 +21,11 @@ lumiere-events/
 ├── feedback.html            Plain-English guide to the review, plus a general feedback form
 └── assets/
     ├── css/style.css        All styles (brand colours as CSS variables at the top)
-    ├── js/site.js           Mobile menu and enquiry form (FORM_ENDPOINT placeholder)
+    ├── js/site.js           Menu, header, scroll fade-ins, gallery filter and lightbox, enquiry form (FORM_ENDPOINT placeholder)
     ├── js/feedback.js       Client feedback widget (FEEDBACK_API placeholder)
-    └── img/concept-*.svg    Concept illustrations (vector, no photographs)
+    └── img/*.jpg            Eight AI-generated concept images (max 1600px wide, JPEG ~80), each labelled "Concept illustration"
+
+review-screenshots/          Home page screenshots for the round 2 pull request (not linked from the site; can be deleted after review)
 ```
 
 The header and footer are repeated in each page, so a navigation change needs making in every `.html` file.
@@ -38,15 +40,15 @@ The header and footer are repeated in each page, so a navigation change needs ma
 
 | What | Where | Status |
 |---|---|---|
-| Brand name | Every page, README | **LuxeLumiere**, chosen by the client (previously "Lumière Events"). No trademark search or registration is claimed |
+| Brand name | Every page, README | **LuxeLumiere**, a working name chosen by the client and still provisional. No trademark search, registration or social handle is claimed |
 | Domain | Nowhere on the site yet | `luxelumiere.co.uk` is being bought separately and is **not confirmed**. No web or email address using it is shown |
 | WhatsApp number | `https://wa.me/44XXXXXXXXXX` in every page (footer), `booking-enquiry.html`, `contact.html` | Placeholder |
 | Instagram, Facebook, TikTok links | `href="#"` in every page footer and on `contact.html` | Placeholder (no handles claimed) |
 | Phone number and email address | `contact.html` ("to be confirmed") | Placeholder (no domain claimed) |
 | Enquiry form endpoint | `FORM_ENDPOINT` at the top of `assets/js/site.js` | Empty: the form only shows an on-page confirmation and sends nothing |
 | Feedback service URL | `FEEDBACK_API` at the top of `assets/js/feedback.js` | Empty: see below |
-| Photographs of real installations | `gallery.html`, home, about and services pages | All images are labelled SVG concept illustrations |
-| Package prices | `packages.html`, home page teaser, booking form dropdown | **Provisional pricing.** Shown as "from" prices: Classic from £199, Signature from £299, Prestige from £399 (typically £399 to £499) |
+| Photographs of real installations | Home, gallery, services, packages and about pages | All images are AI-generated concept art, labelled "Concept illustration". The footer and gallery say real photographs will replace them after the first events |
+| Package prices | `packages.html` (cards and comparison table), home page teaser, booking form dropdown | **Provisional pricing.** Shown as "from" prices: Classic from £199, Signature from £299, Prestige from £399 (typically £399 to £499) |
 | Deposit amount, cancellation periods, refund percentages | `terms.html`, `cancellation-refund.html` (shown as `[X]`, `[Y]`) | Provisional |
 | Venue space and setup time | `how-it-works.html`, `faq.html`, `terms.html` (about 1.2m by 0.8m, about an hour) | Estimate until the floor stand is sourced |
 | Business name, address and contact details for the policies | `terms.html`, `privacy.html` | To be added |
@@ -73,8 +75,14 @@ This follows the same approach as the `raymanhealthcareng/` mock-up.
 - To switch it on, paste the Cloudflare Worker URL between the quotes in `const FEEDBACK_API = "";`.
 - The code only ever sends comments. Viewing them is private to the site owner and is not in this repository: there is no viewer page, list, export or admin key here.
 
+## Imagery and the real product
+
+The eight images in `assets/img/` are AI-generated concept art of a slim, black-bezel vertical screen. They are not photographs of real installations, and the display shape varies a little between them. The real product is one 75-inch 4K commercial display (Samsung QM75C) in portrait: 2160 x 3840, 500 nits, anti-glare, ultra-slim black bezel, on a low-profile detachable floor stand, approximately 168cm high x 96cm wide. No manufacturer logo is shown anywhere. The home page has a to-scale SVG drawing of the screen beside a 170cm guest.
+
+Motion is limited to gentle fade-ins on scroll, soft hover states and a slow shimmer on the gold rule, all switched off for visitors who prefer reduced motion.
+
 ## Honesty rules followed
 
-- No photographs are presented as real installations. Every illustration has a visible "Concept illustration" label, and the gallery says so in words.
+- No image is presented as a real installation. Every image of a display has a visible "Concept illustration" label, and the gallery and footer say so in words.
 - No invented testimonials, reviews, bookings, awards, accreditations, insurance, years in business or customer names.
 - No claims about trademark, domain or social handle availability.

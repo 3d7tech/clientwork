@@ -12,17 +12,18 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&amp;family=Jost:wght@300;400;500&amp;display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/style.css">
+<script>document.documentElement.classList.add("js");</script>
 </head>
 <body data-page="Gallery">
 <a class="skip" href="#main">Skip to content</a>
 <header class="site-header">
   <div class="wrap nav-bar">
-    <a class="brand" href="index.html" aria-label="LuxeLumiere, home"><span class="brand-name"><span>Luxe</span>Lumiere</span><span class="brand-tag">Illuminating life&rsquo;s finest moments</span></a>
-    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav"><span class="bars" aria-hidden="true"></span>Menu</button>
+    <a class="brand" href="index.html" aria-label="LuxeLumiere, home"><span class="brand-name"><span>Luxe</span>Lumiere</span><span class="brand-tag">Your Moment. Beautifully Illuminated.</span></a>
     <nav class="site-nav" id="site-nav" aria-label="Main">
       <ul><li><a href="index.html">Home</a></li><li><a href="about.html">About</a></li><li><a href="services.html">Services</a></li><li><a href="packages.html">Packages</a></li><li><a href="gallery.html" aria-current="page">Gallery</a></li><li><a href="how-it-works.html">How it works</a></li><li><a href="faq.html">FAQ</a></li><li><a href="contact.html">Contact</a></li></ul>
-      <a class="btn" href="booking-enquiry.html">Check Availability</a>
     </nav>
+    <a class="btn btn-sm header-cta" href="booking-enquiry.html">Enquire</a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Menu"><span class="bars" aria-hidden="true"></span><span class="label" aria-hidden="true">Menu</span></button>
   </div>
 </header>
 <main id="main">
@@ -30,24 +31,65 @@
   <div class="wrap">
     <p class="crumbs"><a href="index.html">Home</a> / Gallery</p>
     <span class="eyebrow">Gallery</span>
-    <h1>Ideas to inspire your display</h1>
-    <p class="lede mb0">Our first installations are coming soon. Until then, these concept illustrations show how a LuxeLumiere display could look at different occasions.</p>
+    <h1>Ideas to inspire your <em>display</em></h1>
+    <p class="lede mb0">Our first installations are on their way. Until then, these concept illustrations show how a LuxeLumiere display could look at different occasions.</p>
   </div>
 </section>
 <section class="section">
   <div class="wrap">
-    <p class="note" style="margin-bottom:40px">Every image on this page is a concept illustration created for this website. They are not photographs of real events. Photographs of real installations will be added here once available.</p>
-    <div class="grid g3">
-      <figure class="figure"><img src="assets/img/concept-wedding-welcome.svg" width="480" height="640" alt="Concept illustration of the display showing a wedding welcome board with a portrait of a couple, between ivory and blush flowers." loading="lazy" decoding="async"><span class="concept">Concept illustration</span><figcaption><strong>Wedding welcome board</strong>A portrait of the couple with a welcome message and date.</figcaption></figure><figure class="figure"><img src="assets/img/concept-traditional-wedding.svg" width="480" height="640" alt="Concept illustration of the display showing a traditional wedding welcome in warm gold tones with patterned borders." loading="lazy" decoding="async"><span class="concept">Concept illustration</span><figcaption><strong>Traditional wedding</strong>Warm, rich tones for a traditional wedding welcome.</figcaption></figure><figure class="figure"><img src="assets/img/concept-birthday-portrait.svg" width="480" height="640" alt="Concept illustration of the display showing a near life-sized portrait with the words Happy 50th." loading="lazy" decoding="async"><span class="concept">Concept illustration</span><figcaption><strong>Milestone birthday</strong>A near life-sized portrait for a 50th birthday.</figcaption></figure><figure class="figure"><img src="assets/img/concept-seating-plan.svg" width="480" height="640" alt="Concept illustration of the display showing a black and gold seating plan listing eight tables." loading="lazy" decoding="async"><span class="concept">Concept illustration</span><figcaption><strong>Digital seating plan</strong>An elegant table plan in black and gold.</figcaption></figure><figure class="figure"><img src="assets/img/concept-photo-slideshow.svg" width="480" height="640" alt="Concept illustration of the display showing a collage of five photographs." loading="lazy" decoding="async"><span class="concept">Concept illustration</span><figcaption><strong>Photo slideshow</strong>A collage of family photographs that changes through the evening.</figcaption></figure><figure class="figure"><img src="assets/img/concept-celebration-of-life.svg" width="480" height="640" alt="Concept illustration of the display showing an In loving memory tribute with a portrait in an arch." loading="lazy" decoding="async"><span class="concept">Concept illustration</span><figcaption><strong>Celebration of life</strong>A gentle tribute with portrait and words.</figcaption></figure><figure class="figure"><img src="assets/img/concept-awards-evening.svg" width="480" height="640" alt="Concept illustration of the display showing an awards evening welcome with a logo space and trophy." loading="lazy" decoding="async"><span class="concept">Concept illustration</span><figcaption><strong>Awards evening</strong>Branded content with space for your logo.</figcaption></figure><figure class="figure"><img src="assets/img/concept-baby-shower.svg" width="480" height="640" alt="Concept illustration of the display showing a baby shower welcome in sage and ivory." loading="lazy" decoding="async"><span class="concept">Concept illustration</span><figcaption><strong>Baby shower</strong>Soft sage and ivory for a baby shower welcome.</figcaption></figure><figure class="figure"><img src="assets/img/concept-graduation.svg" width="480" height="640" alt="Concept illustration of the display showing a graduation portrait with the word Congratulations." loading="lazy" decoding="async"><span class="concept">Concept illustration</span><figcaption><strong>Graduation</strong>A graduation portrait with a message of congratulations.</figcaption></figure>
+    <p class="note" style="margin-bottom:40px"><strong>Please note:</strong> every image on this page is a concept illustration created for this website. They are not photographs of real events, and the screen and stand shown vary a little from image to image. Real photographs will replace them after our first events.</p>
+    <ul class="filters" aria-label="Filter the gallery by occasion">
+      <li><button type="button" data-filter="all" aria-pressed="true">All</button></li>
+      <li><button type="button" data-filter="weddings" aria-pressed="false">Weddings</button></li>
+      <li><button type="button" data-filter="memorial" aria-pressed="false">Celebrations of life</button></li>
+      <li><button type="button" data-filter="milestones" aria-pressed="false">Milestone parties</button></li>
+      <li><button type="button" data-filter="corporate" aria-pressed="false">Corporate &amp; awards</button></li>
+      <li><button type="button" data-filter="details" aria-pressed="false">Details &amp; set-up</button></li>
+    </ul>
+    <p id="gallery-status" class="visually-hidden" role="status" aria-live="polite"></p>
+    <div class="gallery">
+      <figure class="g-item tall" data-cat="weddings">
+        <a href="assets/img/hero-wedding-welcome.jpg"><img src="assets/img/hero-wedding-welcome.jpg" width="864" height="1152" loading="lazy" decoding="async" alt="A slim, black-framed vertical screen standing among cream roses and candlelight, showing a near life-sized portrait of a smiling bride and groom."><span class="concept">Concept illustration</span></a>
+        <figcaption><strong>The couple&rsquo;s portrait</strong><span>A near life-sized portrait among the reception flowers.</span></figcaption>
+      </figure>
+      <figure class="g-item wide" data-cat="weddings">
+        <a href="assets/img/venue-welcome-wide.jpg"><img src="assets/img/venue-welcome-wide.jpg" width="1280" height="720" loading="lazy" decoding="async" alt="A vertical screen on a slim black stand at a venue entrance, showing a gold Welcome to our wedding message, framed by white flowers and ivory drapes in golden evening light."><span class="concept">Concept illustration</span></a>
+        <figcaption><strong>Wedding welcome at the entrance</strong><span>A first impression for guests as they arrive.</span></figcaption>
+      </figure>
+      <figure class="g-item" data-cat="memorial">
+        <a href="assets/img/memorial.jpg"><img src="assets/img/memorial.jpg" width="1152" height="864" loading="lazy" decoding="async" alt="A framed vertical screen on a dark wooden plinth showing a portrait of a smiling older woman, beside white lilies and lit candles."><span class="concept">Concept illustration</span></a>
+        <figcaption><strong>Celebration of life</strong><span>A gentle tribute with a treasured portrait.</span></figcaption>
+      </figure>
+      <figure class="g-item" data-cat="milestones">
+        <a href="assets/img/milestone-party.jpg"><img src="assets/img/milestone-party.jpg" width="1152" height="864" loading="lazy" decoding="async" alt="A gold-framed screen on a black stand showing a collage of family photographs, beside a tower of gold balloons and cream roses."><span class="concept">Concept illustration</span></a>
+        <figcaption><strong>Milestone party collage</strong><span>Family photographs from across the decades.</span></figcaption>
+      </figure>
+      <figure class="g-item" data-cat="weddings">
+        <a href="assets/img/seating-plan.jpg"><img src="assets/img/seating-plan.jpg" width="1152" height="864" loading="lazy" decoding="async" alt="An ivory and gold digital seating plan listing guests by table, displayed on a screen at a wedding reception."><span class="concept">Concept illustration</span></a>
+        <figcaption><strong>Digital seating plan</strong><span>Clear, elegant and easy to update on the day.</span></figcaption>
+      </figure>
+      <figure class="g-item" data-cat="corporate">
+        <a href="assets/img/corporate-awards.jpg"><img src="assets/img/corporate-awards.jpg" width="1152" height="864" loading="lazy" decoding="async" alt="A black and gold vertical screen reading Winners Tribute, Celebrating Excellence, standing in a dimly lit lounge with guests in evening wear."><span class="concept">Concept illustration</span></a>
+        <figcaption><strong>Awards evening</strong><span>A black and gold tribute for an awards night.</span></figcaption>
+      </figure>
+      <figure class="g-item tall" data-cat="details">
+        <a href="assets/img/detail-bezel.jpg"><img src="assets/img/detail-bezel.jpg" width="1024" height="1024" loading="lazy" decoding="async" alt="Close-up of the display's ultra-slim dark bezel beside soft ivory peonies and draped satin."><span class="concept">Concept illustration</span></a>
+        <figcaption><strong>The slim bezel</strong><span>A fine frame that lets your photographs lead.</span></figcaption>
+      </figure>
+      <figure class="g-item wide" data-cat="details weddings">
+        <a href="assets/img/setup-delivery.jpg"><img src="assets/img/setup-delivery.jpg" width="1152" height="864" loading="lazy" decoding="async" alt="A team member in white adjusting a welcome display on a slim black stand in an elegant ballroom, beside a table with white roses."><span class="concept">Concept illustration</span></a>
+        <figcaption><strong>Set-up on the day</strong><span>Assembled, styled and tested before guests arrive.</span></figcaption>
+      </figure>
     </div>
   </div>
 </section>
-<section class="section dark cta-band">
-  <div class="wrap">
+<section class="image-cta" aria-labelledby="g-cta">
+  <figure class="bg"><img src="assets/img/hero-wedding-welcome.jpg" width="864" height="1152" loading="lazy" decoding="async" alt=""><span class="concept">Concept illustration</span></figure>
+  <div class="wrap reveal">
     <span class="eyebrow">Your celebration, illuminated</span>
-    <h2>Imagine your own display</h2>
-    <p class="lede" style="margin:0 auto">Every design is created around your occasion, colours and photographs.</p>
-    <div class="btns"><a class="btn gold" href="booking-enquiry.html">Illuminate Your Celebration</a><a class="btn ghost" href="packages.html">Explore Our Packages</a></div>
+    <h2 id="g-cta">Imagine your own display</h2>
+    <p class="lede">Every design is created around your occasion, colours and photographs.</p>
+    <div class="btns"><a class="btn gold" href="booking-enquiry.html">Enquire about your date</a><a class="btn ghost" href="packages.html">View packages</a></div>
   </div>
 </section>
 </main>
@@ -55,8 +97,8 @@
   <div class="wrap">
     <div class="footer-grid">
       <div>
-        <p class="brand mb0"><span class="brand-name"><span>Luxe</span>Lumiere</span><span class="brand-tag">Illuminating life&rsquo;s finest moments</span></p>
-        <p class="mt2">Luxury digital portrait and event displays for celebrations across Greater Manchester, Cheshire, Liverpool and the wider North West.</p>
+        <a class="brand" href="index.html" aria-label="LuxeLumiere, home"><span class="brand-name"><span>Luxe</span>Lumiere</span><span class="brand-tag">Your Moment. Beautifully Illuminated.</span></a>
+        <p class="mt2">Luxury digital portrait displays for weddings, celebrations of life, milestone parties and corporate evenings across Greater Manchester, Cheshire, Liverpool and the wider North West.</p>
         <div class="socials"><a href="#" aria-label="LuxeLumiere on Instagram (link to follow)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r=".8" fill="currentColor"/></svg></a><a href="#" aria-label="LuxeLumiere on Facebook (link to follow)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M14 21v-8h3l.5-3.5H14V7.5c0-1 .5-1.5 1.5-1.5H18V3h-3c-2.8 0-4.5 1.7-4.5 4.5v2H8V13h2.5v8"/></svg></a><a href="#" aria-label="LuxeLumiere on TikTok (link to follow)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M14 3v12.5a3.5 3.5 0 1 1-3.5-3.5"/><path d="M14 3c.5 3 2.5 5 5.5 5"/></svg></a></div>
       </div>
       <div>
@@ -69,10 +111,13 @@
       </div>
       <div>
         <h2>Get in touch</h2>
-        <ul><li><a href="booking-enquiry.html">Request a Quote</a></li><li><a href="contact.html">Contact us</a></li><li><a class="whatsapp" href="https://wa.me/44XXXXXXXXXX" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 20l1.3-4A8 8 0 1 1 8 18.7z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.5-2-1-1 1c-1 0-2.5-1.5-2.5-2.5l1-1-1-2z"/></svg>WhatsApp</a></li></ul>
+        <ul><li><a href="booking-enquiry.html">Enquire about your date</a></li><li><a href="contact.html">Contact us</a></li><li><a class="whatsapp" href="https://wa.me/44XXXXXXXXXX" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 20l1.3-4A8 8 0 1 1 8 18.7z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.5-2-1-1 1c-1 0-2.5-1.5-2.5-2.5l1-1-1-2z"/></svg>WhatsApp (number to follow)</a></li></ul>
       </div>
     </div>
-    <div class="footer-base"><span>&copy; LuxeLumiere</span><span>Website concept for client review. Images are concept illustrations.</span></div>
+    <div class="footer-base">
+      <p>&copy; LuxeLumiere</p>
+      <p>Website concept for client review. LuxeLumiere is a working name, still to be confirmed. Images of displays are concept illustrations; real photographs will replace them after our first events.</p>
+    </div>
   </div>
 </footer>
 <script src="assets/js/site.js" defer></script>
