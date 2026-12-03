@@ -1,4 +1,4 @@
-/* Lumière Events: website mock-up scripts (no libraries, no build step). */
+/* LuxeLumiere: website mock-up scripts (no libraries, no build step). */
 
 /* ------------------------------------------------------------------
    PLACEHOLDER: FORM_ENDPOINT

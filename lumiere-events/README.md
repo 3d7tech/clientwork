@@ -1,12 +1,12 @@
-# Lumière Events: website mock-up (concept)
+# LuxeLumiere: website mock-up (concept)
 
-A static, mobile-friendly mock-up of the Lumière Events website for client approval before the real build. Plain HTML, CSS and JavaScript: no frameworks and no build step. Open `index.html` in a browser, or view it on GitHub Pages after merge at https://3d7tech.github.io/clientwork/lumiere-events/.
+A static, mobile-friendly mock-up of the LuxeLumiere website (folder kept as `lumiere-events/`) for client approval before the real build. Plain HTML, CSS and JavaScript: no frameworks and no build step. Open `index.html` in a browser, or view it on GitHub Pages after merge at https://3d7tech.github.io/clientwork/lumiere-events/.
 
 ## Structure
 
 ```
 lumiere-events/
-├── index.html               Home (hero, what we do, occasions, how it works, packages, gallery, why Lumière, FAQ, enquiry CTA)
+├── index.html               Home (hero, what we do, occasions, how it works, packages, gallery, why LuxeLumiere, FAQ, enquiry CTA)
 ├── about.html               Story, approach, the display and its specs, coverage, "Reviews coming soon"
 ├── services.html            All services, what every hire includes, planners/venues/florists
 ├── packages.html            Classic, Signature, Prestige, inclusions, additional charges
@@ -38,6 +38,8 @@ The header and footer are repeated in each page, so a navigation change needs ma
 
 | What | Where | Status |
 |---|---|---|
+| Brand name | Every page, README | **LuxeLumiere**, chosen by the client (previously "Lumière Events"). No trademark search or registration is claimed |
+| Domain | Nowhere on the site yet | `luxelumiere.co.uk` is being bought separately and is **not confirmed**. No web or email address using it is shown |
 | WhatsApp number | `https://wa.me/44XXXXXXXXXX` in every page (footer), `booking-enquiry.html`, `contact.html` | Placeholder |
 | Instagram, Facebook, TikTok links | `href="#"` in every page footer and on `contact.html` | Placeholder (no handles claimed) |
 | Phone number and email address | `contact.html` ("to be confirmed") | Placeholder (no domain claimed) |
@@ -51,7 +53,7 @@ The header and footer are repeated in each page, so a navigation change needs ma
 | Service providers list and retention periods | `privacy.html` | Provisional |
 | Reviews | `about.html` ("Reviews coming soon") | No testimonials invented |
 
-The policy pages carry a "Draft for review, not legal advice" banner and must be checked by a qualified adviser before launch. The footer shows `© Lumière Events` with no company number. All pages carry `<meta name="robots" content="noindex">` while this is a concept; remove it for the real site.
+The policy pages carry a "Draft for review, not legal advice" banner and must be checked by a qualified adviser before launch. The footer shows `© LuxeLumiere` with no company number. All pages carry `<meta name="robots" content="noindex">` while this is a concept; remove it for the real site.
 
 ## Client feedback
 

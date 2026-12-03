@@ -1,4 +1,4 @@
-/* Lumière Events mock-up: client feedback widget
+/* LuxeLumiere mock-up: client feedback widget
    Same approach as the raymanhealthcareng/ mock-up: a floating button opens a panel, comments are
    kept in this browser first, then sent as JSON to a small feedback service (a Cloudflare Worker).
 
@@ -89,7 +89,7 @@ const FEEDBACK_API = "";
   }
 
   const MESSAGES = {
-    sent: "Thank you. Your comment has been sent to the Lumière Events team.",
+    sent: "Thank you. Your comment has been sent to the LuxeLumiere team.",
     off: "Thank you. Your comment is saved in this browser. The feedback service is not switched on yet, so it will be sent automatically once it is.",
     error: "Thank you. We could not reach the feedback service just now, so your comment is saved in this browser and will be sent the next time you open a page.",
   };
