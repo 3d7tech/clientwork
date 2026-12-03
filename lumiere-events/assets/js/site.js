@@ -29,6 +29,122 @@ const FORM_ENDPOINT = ""; // PLACEHOLDER: add the real enquiry endpoint during t
     });
   }
 
+  /* Header: a soft shadow once the page scrolls */
+  const header = document.querySelector(".site-header");
+  if (header) {
+    const onScroll = function () { header.classList.toggle("scrolled", window.scrollY > 8); };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+  }
+
+  /* Gentle fade-in on scroll (skipped when the visitor prefers reduced motion) */
+  const reveals = document.querySelectorAll(".reveal");
+  const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (reveals.length) {
+    if (reduced || !("IntersectionObserver" in window)) {
+      reveals.forEach(function (el) { el.classList.add("is-visible"); });
+    } else {
+      const io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) { entry.target.classList.add("is-visible"); io.unobserve(entry.target); }
+        });
+      }, { rootMargin: "0px 0px -8% 0px", threshold: 0.08 });
+      reveals.forEach(function (el) { io.observe(el); });
+    }
+  }
+
+  /* Gallery: filter by occasion */
+  const gallery = document.querySelector(".gallery");
+  const filterBtns = document.querySelectorAll(".filters button[data-filter]");
+  const status = document.getElementById("gallery-status");
+  filterBtns.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      const f = btn.getAttribute("data-filter");
+      filterBtns.forEach(function (b) { b.setAttribute("aria-pressed", b === btn ? "true" : "false"); });
+      let shown = 0;
+      gallery.querySelectorAll(".g-item").forEach(function (item) {
+        const match = f === "all" || (item.getAttribute("data-cat") || "").split(" ").indexOf(f) !== -1;
+        item.hidden = !match;
+        if (match) shown++;
+      });
+      if (status) status.textContent = "Showing " + shown + (shown === 1 ? " image" : " images") + (f === "all" ? "" : ": " + btn.textContent.trim());
+    });
+  });
+
+  /* Gallery: lightbox with keyboard support (Esc, left and right arrows, Tab stays inside) */
+  if (gallery) {
+    const icon = function (d) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="' + d + '"/></svg>'; };
+    const box = document.createElement("div");
+    box.className = "lightbox";
+    box.hidden = true;
+    box.setAttribute("role", "dialog");
+    box.setAttribute("aria-modal", "true");
+    box.setAttribute("aria-label", "Image viewer");
+    box.innerHTML =
+      '<button type="button" class="lb-btn lb-close" aria-label="Close image viewer">' + icon("M6 6l12 12M18 6L6 18") + '</button>' +
+      '<button type="button" class="lb-btn lb-prev" aria-label="Previous image">' + icon("M15 5l-7 7 7 7") + '</button>' +
+      '<button type="button" class="lb-btn lb-next" aria-label="Next image">' + icon("M9 5l7 7-7 7") + '</button>' +
+      '<figure><div class="lb-img-wrap"><img alt=""><span class="concept">Concept illustration</span></div><figcaption aria-live="polite"></figcaption></figure>';
+    document.body.appendChild(box);
+    const img = box.querySelector("img");
+    const cap = box.querySelector("figcaption");
+    let list = [], index = 0, opener = null;
+
+    const visibleLinks = function () {
+      return Array.prototype.filter.call(gallery.querySelectorAll(".g-item a"), function (a) { return !a.closest(".g-item").hidden; });
+    };
+    const show = function (i) {
+      index = (i + list.length) % list.length;
+      const a = list[index];
+      const thumb = a.querySelector("img");
+      const fig = a.closest("figure");
+      const title = fig.querySelector("figcaption strong");
+      const text = fig.querySelector("figcaption span");
+      img.src = a.getAttribute("href");
+      img.alt = thumb.getAttribute("alt");
+      cap.innerHTML = "";
+      if (title) { const s = document.createElement("strong"); s.textContent = title.textContent; cap.appendChild(s); }
+      if (text) cap.appendChild(document.createTextNode(text.textContent));
+      const c = document.createElement("span"); c.className = "lb-count"; c.textContent = (index + 1) + " of " + list.length; cap.appendChild(c);
+    };
+    const open = function (a) {
+      list = visibleLinks();
+      opener = a;
+      show(list.indexOf(a));
+      box.hidden = false;
+      document.body.style.overflow = "hidden";
+      requestAnimationFrame(function () { box.classList.add("open"); });
+      box.querySelector(".lb-close").focus();
+    };
+    const close = function () {
+      box.classList.remove("open");
+      box.hidden = true;
+      document.body.style.overflow = "";
+      if (opener) opener.focus();
+    };
+    gallery.addEventListener("click", function (e) {
+      const a = e.target.closest(".g-item a");
+      if (!a) return;
+      e.preventDefault();
+      open(a);
+    });
+    box.querySelector(".lb-close").addEventListener("click", close);
+    box.querySelector(".lb-prev").addEventListener("click", function () { show(index - 1); });
+    box.querySelector(".lb-next").addEventListener("click", function () { show(index + 1); });
+    box.addEventListener("click", function (e) { if (e.target === box) close(); });
+    box.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") { e.preventDefault(); close(); }
+      else if (e.key === "ArrowLeft") { e.preventDefault(); show(index - 1); }
+      else if (e.key === "ArrowRight") { e.preventDefault(); show(index + 1); }
+      else if (e.key === "Tab") {
+        const f = box.querySelectorAll("button");
+        const first = f[0], last = f[f.length - 1];
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      }
+    });
+  }
+
   /* Booking enquiry form (mock-up only) */
   const form = document.getElementById("enquiry-form");
   if (!form) return;

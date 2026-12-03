@@ -12,92 +12,140 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&amp;family=Jost:wght@300;400;500&amp;display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/style.css">
+<script>document.documentElement.classList.add("js");</script>
 </head>
 <body data-page="Packages">
 <a class="skip" href="#main">Skip to content</a>
 <header class="site-header">
   <div class="wrap nav-bar">
-    <a class="brand" href="index.html" aria-label="LuxeLumiere, home"><span class="brand-name"><span>Luxe</span>Lumiere</span><span class="brand-tag">Illuminating life&rsquo;s finest moments</span></a>
-    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav"><span class="bars" aria-hidden="true"></span>Menu</button>
+    <a class="brand" href="index.html" aria-label="LuxeLumiere, home"><span class="brand-name"><span>Luxe</span>Lumiere</span><span class="brand-tag">Your Moment. Beautifully Illuminated.</span></a>
     <nav class="site-nav" id="site-nav" aria-label="Main">
       <ul><li><a href="index.html">Home</a></li><li><a href="about.html">About</a></li><li><a href="services.html">Services</a></li><li><a href="packages.html" aria-current="page">Packages</a></li><li><a href="gallery.html">Gallery</a></li><li><a href="how-it-works.html">How it works</a></li><li><a href="faq.html">FAQ</a></li><li><a href="contact.html">Contact</a></li></ul>
-      <a class="btn" href="booking-enquiry.html">Check Availability</a>
     </nav>
+    <a class="btn btn-sm header-cta" href="booking-enquiry.html">Enquire</a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Menu"><span class="bars" aria-hidden="true"></span><span class="label" aria-hidden="true">Menu</span></button>
   </div>
 </header>
 <main id="main">
-<section class="page-hero">
-  <div class="wrap">
-    <p class="crumbs"><a href="index.html">Home</a> / Packages</p>
-    <span class="eyebrow">Packages</span>
-    <h1>Choose your experience</h1>
-    <p class="lede mb0">Three packages, each including delivery, installation, playback setup and collection within an agreed local radius.</p>
-  </div>
-</section>
-<section class="section">
-  <div class="wrap">
-    <div class="packages"><article class="pkg">
-  
-  <h3>LuxeLumiere Classic</h3>
-  <p class="tagline mb0">Elegant and simple</p>
-  <p class="price">from <b>£199</b></p>
-  <p class="price-note"></p>
-  <ul class="ticks"><li>75-inch portrait display on an elegant floor stand</li><li>A personalised static portrait or welcome message</li><li>Standard event hire</li><li>Delivery, installation and collection within an agreed local radius</li></ul>
-  <a class="btn ghost" href="booking-enquiry.html?package=classic">Book Your Experience</a>
-</article><article class="pkg featured">
-  <span class="ribbon">A lovely middle ground</span>
-  <h3>LuxeLumiere Signature</h3>
-  <p class="tagline mb0">Our most chosen experience</p>
-  <p class="price">from <b>£299</b></p>
-  <p class="price-note"></p>
-  <ul class="ticks"><li>Everything in LuxeLumiere Classic</li><li>Multiple photographs</li><li>A personalised slideshow</li><li>Bespoke digital content design</li></ul>
-  <a class="btn gold" href="booking-enquiry.html?package=signature">Book Your Experience</a>
-</article><article class="pkg">
-  
-  <h3>LuxeLumiere Prestige</h3>
-  <p class="tagline mb0">The full, styled experience</p>
-  <p class="price">from <b>£399</b></p>
-  <p class="price-note">Typically £399 to £499, depending on your content and styling</p>
-  <ul class="ticks"><li>Everything in LuxeLumiere Signature</li><li>Animated content and video tributes</li><li>Optional floral styling</li><li>Extended hire</li><li>Enhanced personalisation</li></ul>
-  <a class="btn ghost" href="booking-enquiry.html?package=prestige">Book Your Experience</a>
-</article></div>
+<section class="page-hero with-image">
+  <div class="ph-grid">
+    <div class="ph-copy">
+      <p class="crumbs"><a href="index.html">Home</a> / Packages</p>
+      <span class="eyebrow">Packages</span>
+      <h1>Choose your <em>experience</em></h1>
+      <p class="lede mb0">Three packages, each including delivery, set-up, playback testing and collection within an agreed local radius.</p>
+    </div>
+    <figure class="ph-media"><img src="assets/img/milestone-party.jpg" width="1152" height="864" decoding="async" alt="A gold-framed screen on a black stand showing a collage of family photographs, beside a tower of gold balloons and cream roses."><span class="concept">Concept illustration</span></figure>
   </div>
 </section>
 
-<section class="section paper">
+<section class="section">
+  <div class="wrap">
+    <div class="packages">
+      <article class="pkg reveal">
+        <p class="level">Classic</p>
+        <h3>LuxeLumiere Classic</h3>
+        <p class="tagline mb0">Elegant and simple</p>
+        <p class="price">from <b>&pound;199</b></p>
+        <p class="price-note"></p>
+        <ul class="ticks"><li>75-inch 4K portrait display on an elegant floor stand</li><li>A personalised static portrait or welcome message</li><li>Standard event hire</li><li>Delivery, set-up and collection within an agreed local radius</li></ul>
+        <a class="btn ghost" href="booking-enquiry.html?package=classic">Enquire about Classic</a>
+      </article>
+      <article class="pkg featured reveal reveal-d1">
+        <span class="ribbon">Recommended</span>
+        <p class="level">Signature</p>
+        <h3>LuxeLumiere Signature</h3>
+        <p class="tagline mb0">Your story, in pictures</p>
+        <p class="price">from <b>&pound;299</b></p>
+        <p class="price-note"></p>
+        <ul class="ticks"><li>Everything in Classic</li><li>Multiple photographs</li><li>A personalised slideshow</li><li>Bespoke digital content design</li></ul>
+        <a class="btn gold" href="booking-enquiry.html?package=signature">Enquire about Signature</a>
+      </article>
+      <article class="pkg reveal reveal-d2">
+        <p class="level">Prestige</p>
+        <h3>LuxeLumiere Prestige</h3>
+        <p class="tagline mb0">The full, styled experience</p>
+        <p class="price">from <b>&pound;399</b></p>
+        <p class="price-note">Typically &pound;399 to &pound;499, depending on your content and styling</p>
+        <ul class="ticks"><li>Everything in Signature</li><li>Animated content and video tributes</li><li>Optional floral styling</li><li>Extended hire</li><li>Enhanced personalisation</li></ul>
+        <a class="btn ghost" href="booking-enquiry.html?package=prestige">Enquire about Prestige</a>
+      </article>
+    </div>
+    <p class="center small muted mt2">Prices are a guide. Your personal quote confirms the final price, including any extras, before you book.</p>
+  </div>
+</section>
+
+<section class="section paper" aria-labelledby="compare">
+  <div class="wrap">
+    <div class="section-head center reveal">
+      <span class="eyebrow">Side by side</span>
+      <h2 id="compare">Compare packages</h2>
+    </div>
+    <div class="compare-wrap reveal">
+      <table class="compare">
+        <caption>&ldquo;From&rdquo; prices are a guide and are confirmed in your quote.</caption>
+        <thead>
+          <tr><td><span class="visually-hidden">Feature</span></td><th scope="col">Classic<span>from &pound;199</span></th><th scope="col" class="hl">Signature<span>from &pound;299</span></th><th scope="col">Prestige<span>from &pound;399</span></th></tr>
+        </thead>
+        <tbody>
+          <tr class="group"><th colspan="4" scope="colgroup">The display</th></tr>
+          <tr><th scope="row">75-inch 4K portrait display on floor stand</th><td><span class="yes" aria-hidden="true"></span><span class="visually-hidden">Included</span></td><td class="hl"><span class="yes" aria-hidden="true"></span><span class="visually-hidden">Included</span></td><td><span class="yes" aria-hidden="true"></span><span class="visually-hidden">Included</span></td></tr>
+          <tr><th scope="row">Hire period</th><td>Standard</td><td class="hl">Standard</td><td>Extended</td></tr>
+          <tr class="group"><th colspan="4" scope="colgroup">Your content</th></tr>
+          <tr><th scope="row">Personalised portrait or welcome message</th><td><span class="yes" aria-hidden="true"></span><span class="visually-hidden">Included</span></td><td class="hl"><span class="yes" aria-hidden="true"></span><span class="visually-hidden">Included</span></td><td><span class="yes" aria-hidden="true"></span><span class="visually-hidden">Included</span></td></tr>
+          <tr><th scope="row">Multiple photographs and slideshow</th><td><span class="no" aria-hidden="true">&ndash;</span><span class="visually-hidden">Not included</span></td><td class="hl"><span class="yes" aria-hidden="true"></span><span class="visually-hidden">Included</span></td><td><span class="yes" aria-hidden="true"></span><span class="visually-hidden">Included</span></td></tr>
+          <tr><th scope="row">Bespoke digital content design</th><td><span class="no" aria-hidden="true">&ndash;</span><span class="visually-hidden">Not included</span></td><td class="hl"><span class="yes" aria-hidden="true"></span><span class="visually-hidden">Included</span></td><td><span class="yes" aria-hidden="true"></span><span class="visually-hidden">Included</span></td></tr>
+          <tr><th scope="row">Animated content and video tributes</th><td><span class="no" aria-hidden="true">&ndash;</span><span class="visually-hidden">Not included</span></td><td class="hl"><span class="no" aria-hidden="true">&ndash;</span><span class="visually-hidden">Not included</span></td><td><span class="yes" aria-hidden="true"></span><span class="visually-hidden">Included</span></td></tr>
+          <tr><th scope="row">Content approval before the day</th><td><span class="yes" aria-hidden="true"></span><span class="visually-hidden">Included</span></td><td class="hl"><span class="yes" aria-hidden="true"></span><span class="visually-hidden">Included</span></td><td><span class="yes" aria-hidden="true"></span><span class="visually-hidden">Included</span></td></tr>
+          <tr class="group"><th colspan="4" scope="colgroup">Service and styling</th></tr>
+          <tr><th scope="row">Delivery, set-up, testing and collection</th><td><span class="yes" aria-hidden="true"></span><span class="visually-hidden">Included</span></td><td class="hl"><span class="yes" aria-hidden="true"></span><span class="visually-hidden">Included</span></td><td><span class="yes" aria-hidden="true"></span><span class="visually-hidden">Included</span></td></tr>
+          <tr><th scope="row">Floral styling</th><td>Add-on</td><td class="hl">Add-on</td><td>Optional</td></tr>
+          <tr><th scope="row">Personalisation</th><td>Standard</td><td class="hl">Bespoke</td><td>Enhanced</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="includes">
   <div class="wrap split">
-    <div>
+    <div class="reveal">
       <span class="eyebrow">Every package includes</span>
-      <h2>Thoughtful service from start to finish</h2>
+      <h2 id="includes">Thoughtful service from start to finish</h2>
       <ul class="ticks">
-        <li>The 75-inch Samsung display, upright on its floor stand</li>
+        <li>The 75-inch 4K display, upright on its low-profile floor stand</li>
         <li>Content prepared from your photographs and words</li>
         <li>Your approval of the content before the event</li>
-        <li>Delivery, installation and playback setup</li>
+        <li>Delivery, installation and playback set-up</li>
         <li>Collection after your event</li>
       </ul>
     </div>
-    <div>
-      <span class="eyebrow">Good to know</span>
-      <h2>Additional charges</h2>
-      <p>Some bookings may need a little extra. We will always confirm any additional costs in your quote before you book. Extra charges may apply for:</p>
-      <ul class="ticks">
-        <li>Travel beyond our local area</li>
-        <li>Late-night collection</li>
-        <li>Additional hire hours</li>
-        <li>Premium floral and decorative styling</li>
-        <li>Urgent bookings at short notice</li>
-      </ul>
+    <div class="reveal reveal-d1"><figure class="figure cover land"><img src="assets/img/setup-delivery.jpg" width="1152" height="864" loading="lazy" decoding="async" alt="A team member in white adjusting a welcome display on a slim black stand in an elegant ballroom, beside a table with white roses."><span class="concept">Concept illustration</span></figure></div>
+  </div>
+</section>
+
+<section class="section ivory2" id="extras" aria-labelledby="extras-title">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <span class="eyebrow">Add-ons and extras</span>
+      <h2 id="extras-title">Make it entirely yours</h2>
+      <p class="lede">We will always confirm any extra costs in your quote before you book.</p>
+    </div>
+    <div class="addons">
+      <div class="addon reveal"><h3>Floral styling</h3><p>Arrangements around the display to suit your theme, or coordinated with your florist.</p><span class="tbc">Priced on request</span></div>
+      <div class="addon reveal reveal-d1"><h3>Extra hours</h3><p>Additional hire time for long days, from ceremony to late reception.</p><span class="tbc">Priced on request</span></div>
+      <div class="addon reveal reveal-d2"><h3>Late-night collection</h3><p>Collection after the last dance, arranged with your venue.</p><span class="tbc">Priced on request</span></div>
+      <div class="addon reveal reveal-d3"><h3>Travel and short notice</h3><p>Venues beyond our local area, and urgent bookings, where we can help.</p><span class="tbc">Priced on request</span></div>
     </div>
   </div>
 </section>
 
-<section class="section">
-  <div class="wrap narrow center">
+<section class="section dark cta-band">
+  <div class="wrap narrow reveal">
     <span class="eyebrow">Not sure which to choose?</span>
     <h2>We will help you find the right fit</h2>
-    <p class="lede">Tell us about your occasion and we will suggest the package that suits it best, with a personal quote.</p>
-    <div class="btns"><a class="btn" href="booking-enquiry.html">Request a Quote</a><a class="btn ghost" href="faq.html">Read the FAQ</a></div>
+    <p class="lede" style="margin:0 auto">Tell us about your occasion and we will suggest the package that suits it best, with a personal quote.</p>
+    <div class="btns"><a class="btn gold" href="booking-enquiry.html">Enquire about your date</a><a class="btn ghost" href="faq.html">Read the FAQ</a></div>
   </div>
 </section>
 </main>
@@ -105,8 +153,8 @@
   <div class="wrap">
     <div class="footer-grid">
       <div>
-        <p class="brand mb0"><span class="brand-name"><span>Luxe</span>Lumiere</span><span class="brand-tag">Illuminating life&rsquo;s finest moments</span></p>
-        <p class="mt2">Luxury digital portrait and event displays for celebrations across Greater Manchester, Cheshire, Liverpool and the wider North West.</p>
+        <a class="brand" href="index.html" aria-label="LuxeLumiere, home"><span class="brand-name"><span>Luxe</span>Lumiere</span><span class="brand-tag">Your Moment. Beautifully Illuminated.</span></a>
+        <p class="mt2">Luxury digital portrait displays for weddings, celebrations of life, milestone parties and corporate evenings across Greater Manchester, Cheshire, Liverpool and the wider North West.</p>
         <div class="socials"><a href="#" aria-label="LuxeLumiere on Instagram (link to follow)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r=".8" fill="currentColor"/></svg></a><a href="#" aria-label="LuxeLumiere on Facebook (link to follow)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M14 21v-8h3l.5-3.5H14V7.5c0-1 .5-1.5 1.5-1.5H18V3h-3c-2.8 0-4.5 1.7-4.5 4.5v2H8V13h2.5v8"/></svg></a><a href="#" aria-label="LuxeLumiere on TikTok (link to follow)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M14 3v12.5a3.5 3.5 0 1 1-3.5-3.5"/><path d="M14 3c.5 3 2.5 5 5.5 5"/></svg></a></div>
       </div>
       <div>
@@ -119,10 +167,13 @@
       </div>
       <div>
         <h2>Get in touch</h2>
-        <ul><li><a href="booking-enquiry.html">Request a Quote</a></li><li><a href="contact.html">Contact us</a></li><li><a class="whatsapp" href="https://wa.me/44XXXXXXXXXX" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 20l1.3-4A8 8 0 1 1 8 18.7z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.5-2-1-1 1c-1 0-2.5-1.5-2.5-2.5l1-1-1-2z"/></svg>WhatsApp</a></li></ul>
+        <ul><li><a href="booking-enquiry.html">Enquire about your date</a></li><li><a href="contact.html">Contact us</a></li><li><a class="whatsapp" href="https://wa.me/44XXXXXXXXXX" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 20l1.3-4A8 8 0 1 1 8 18.7z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.5-2-1-1 1c-1 0-2.5-1.5-2.5-2.5l1-1-1-2z"/></svg>WhatsApp (number to follow)</a></li></ul>
       </div>
     </div>
-    <div class="footer-base"><span>&copy; LuxeLumiere</span><span>Website concept for client review. Images are concept illustrations.</span></div>
+    <div class="footer-base">
+      <p>&copy; LuxeLumiere</p>
+      <p>Website concept for client review. LuxeLumiere is a working name, still to be confirmed. Images of displays are concept illustrations; real photographs will replace them after our first events.</p>
+    </div>
   </div>
 </footer>
 <script src="assets/js/site.js" defer></script>
