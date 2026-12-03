@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Booking enquiry | LuxeLumiere</title>
+<meta name="description" content="Send a booking enquiry for a LuxeLumiere luxury digital portrait display and check availability for your date.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#F5F0E7">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23171717'/%3E%3Ctext x='16' y='23' text-anchor='middle' font-family='Georgia,serif' font-size='20' fill='%23C5A572'%3EL%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&amp;family=Jost:wght@300;400;500&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-page="Booking enquiry">
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="wrap nav-bar">
+    <a class="brand" href="index.html" aria-label="LuxeLumiere, home"><span class="brand-name"><span>Luxe</span>Lumiere</span><span class="brand-tag">Illuminating life&rsquo;s finest moments</span></a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav"><span class="bars" aria-hidden="true"></span>Menu</button>
+    <nav class="site-nav" id="site-nav" aria-label="Main">
+      <ul><li><a href="index.html">Home</a></li><li><a href="about.html">About</a></li><li><a href="services.html">Services</a></li><li><a href="packages.html">Packages</a></li><li><a href="gallery.html">Gallery</a></li><li><a href="how-it-works.html">How it works</a></li><li><a href="faq.html">FAQ</a></li><li><a href="contact.html">Contact</a></li></ul>
+      <a class="btn" href="booking-enquiry.html">Check Availability</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+<section class="page-hero">
+  <div class="wrap">
+    <p class="crumbs"><a href="index.html">Home</a> / Booking enquiry</p>
+    <span class="eyebrow">Booking enquiry</span>
+    <h1>Book Your Experience</h1>
+    <p class="lede mb0">Tell us a little about your occasion. We will reply with availability and a personal quote. Sending an enquiry does not commit you to a booking.</p>
+  </div>
+</section>
+<section class="section">
+  <div class="wrap split wide-left" style="align-items:start">
+    <div>
+      <form class="form" id="enquiry-form" novalidate>
+        <div class="two">
+          <div><label for="name">Your name</label><input id="name" name="name" autocomplete="name" required aria-describedby="name-error"><p class="field-error" id="name-error"></p></div>
+          <div><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" required aria-describedby="email-error"><p class="field-error" id="email-error"></p></div>
+        </div>
+        <div class="two">
+          <div><label for="phone">Phone or WhatsApp</label><input id="phone" name="phone" type="tel" autocomplete="tel" required aria-describedby="phone-error"><p class="field-error" id="phone-error"></p></div>
+          <div><label for="event_date">Event date</label><input id="event_date" name="event_date" type="date" required aria-describedby="event_date-error"><p class="field-error" id="event_date-error"></p></div>
+        </div>
+        <div><label for="location">Event location <span class="opt">(venue name and town)</span></label><input id="location" name="location" required aria-describedby="location-error"><p class="field-error" id="location-error"></p></div>
+        <div class="two">
+          <div><label for="occasion">Occasion</label><select id="occasion" name="occasion" required aria-describedby="occasion-error"><option value="">Please choose</option><option value="wedding">Wedding</option><option value="traditional-wedding">Traditional wedding</option><option value="engagement">Engagement</option><option value="birthday">Milestone birthday</option><option value="anniversary">Anniversary</option><option value="baby-shower">Baby shower</option><option value="graduation">Graduation</option><option value="corporate">Corporate event</option><option value="awards">Awards evening</option><option value="memorial">Celebration of life or memorial</option><option value="other">Something else</option></select><p class="field-error" id="occasion-error"></p></div>
+          <div><label for="package">Preferred package <span class="opt">(optional)</span></label><select id="package" name="package"><option value="">Please choose</option><option value="classic">LuxeLumiere Classic (from £199)</option><option value="signature">LuxeLumiere Signature (from £299)</option><option value="prestige">LuxeLumiere Prestige (from £399)</option><option value="unsure">Not sure yet</option></select></div>
+        </div>
+        <div><label for="message">Your message <span class="opt">(optional)</span></label><textarea id="message" name="message" placeholder="Tell us about your plans, your theme and anything you would like on the display."></textarea></div>
+        <div class="hp" aria-hidden="true"><label for="website">Leave this empty</label><input id="website" name="website" tabindex="-1" autocomplete="off"></div>
+        <p class="small muted mb0">We will only use your details to reply to your enquiry. See our <a href="privacy.html">privacy notice</a>.</p>
+        <div><button class="btn" type="submit">Send Enquiry</button></div>
+        <p class="field-error" id="form-error" role="alert"></p>
+      </form>
+      <div class="confirm" id="enquiry-confirm" tabindex="-1" role="status" aria-live="polite">
+        <span class="eyebrow">Enquiry received</span>
+        <h2>Thank you<span id="confirm-name"></span></h2>
+        <p>We have your details and will be in touch soon to confirm availability and talk through your ideas.</p>
+        <p class="small muted">This website is a concept for review, so this enquiry has not been sent anywhere.</p>
+        <div class="btns"><a class="btn ghost" href="packages.html">Explore Our Packages</a><a class="btn ghost" href="index.html">Return home</a></div>
+      </div>
+    </div>
+    <aside class="side-panel">
+      <h2>What happens next</h2>
+      <ol class="steps long" style="gap:26px">
+        <li><h3>We reply</h3><p>We confirm whether your date is available.</p></li>
+        <li><h3>We talk</h3><p>A short chat about your ideas and the right package.</p></li>
+        <li><h3>You decide</h3><p>We send a personal quote. A deposit secures your date.</p></li>
+      </ol>
+      <hr class="rule">
+      <p>Prefer to message us?</p>
+      <a class="btn ghost whatsapp" href="https://wa.me/44XXXXXXXXXX" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 20l1.3-4A8 8 0 1 1 8 18.7z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.5-2-1-1 1c-1 0-2.5-1.5-2.5-2.5l1-1-1-2z"/></svg>Message us on WhatsApp</a>
+    </aside>
+  </div>
+</section>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <p class="brand mb0"><span class="brand-name"><span>Luxe</span>Lumiere</span><span class="brand-tag">Illuminating life&rsquo;s finest moments</span></p>
+        <p class="mt2">Luxury digital portrait and event displays for celebrations across Greater Manchester, Cheshire, Liverpool and the wider North West.</p>
+        <div class="socials"><a href="#" aria-label="LuxeLumiere on Instagram (link to follow)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r=".8" fill="currentColor"/></svg></a><a href="#" aria-label="LuxeLumiere on Facebook (link to follow)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M14 21v-8h3l.5-3.5H14V7.5c0-1 .5-1.5 1.5-1.5H18V3h-3c-2.8 0-4.5 1.7-4.5 4.5v2H8V13h2.5v8"/></svg></a><a href="#" aria-label="LuxeLumiere on TikTok (link to follow)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M14 3v12.5a3.5 3.5 0 1 1-3.5-3.5"/><path d="M14 3c.5 3 2.5 5 5.5 5"/></svg></a></div>
+      </div>
+      <div>
+        <h2>Explore</h2>
+        <ul><li><a href="about.html">About</a></li><li><a href="services.html">Services</a></li><li><a href="packages.html">Packages</a></li><li><a href="gallery.html">Gallery</a></li><li><a href="how-it-works.html">How it works</a></li><li><a href="faq.html">FAQ</a></li></ul>
+      </div>
+      <div>
+        <h2>Information</h2>
+        <ul><li><a href="terms.html">Terms of hire</a></li><li><a href="privacy.html">Privacy notice</a></li><li><a href="cancellation-refund.html">Cancellation &amp; refunds</a></li><li><a href="feedback.html">Website feedback</a></li></ul>
+      </div>
+      <div>
+        <h2>Get in touch</h2>
+        <ul><li><a href="booking-enquiry.html">Request a Quote</a></li><li><a href="contact.html">Contact us</a></li><li><a class="whatsapp" href="https://wa.me/44XXXXXXXXXX" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 20l1.3-4A8 8 0 1 1 8 18.7z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.5-2-1-1 1c-1 0-2.5-1.5-2.5-2.5l1-1-1-2z"/></svg>WhatsApp</a></li></ul>
+      </div>
+    </div>
+    <div class="footer-base"><span>&copy; LuxeLumiere</span><span>Website concept for client review. Images are concept illustrations.</span></div>
+  </div>
+</footer>
+<script src="assets/js/site.js" defer></script>
+<script src="assets/js/feedback.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Website feedback | LuxeLumiere</title>
+<meta name="description" content="How to review the LuxeLumiere website concept and leave feedback.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#F5F0E7">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23171717'/%3E%3Ctext x='16' y='23' text-anchor='middle' font-family='Georgia,serif' font-size='20' fill='%23C5A572'%3EL%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&amp;family=Jost:wght@300;400;500&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-page="Website feedback" data-feedback-widget="off">
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="wrap nav-bar">
+    <a class="brand" href="index.html" aria-label="LuxeLumiere, home"><span class="brand-name"><span>Luxe</span>Lumiere</span><span class="brand-tag">Illuminating life&rsquo;s finest moments</span></a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav"><span class="bars" aria-hidden="true"></span>Menu</button>
+    <nav class="site-nav" id="site-nav" aria-label="Main">
+      <ul><li><a href="index.html">Home</a></li><li><a href="about.html">About</a></li><li><a href="services.html">Services</a></li><li><a href="packages.html">Packages</a></li><li><a href="gallery.html">Gallery</a></li><li><a href="how-it-works.html">How it works</a></li><li><a href="faq.html">FAQ</a></li><li><a href="contact.html">Contact</a></li></ul>
+      <a class="btn" href="booking-enquiry.html">Check Availability</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+<section class="page-hero">
+  <div class="wrap">
+    <p class="crumbs"><a href="index.html">Home</a> / Website feedback</p>
+    <span class="eyebrow">Website review</span>
+    <h1>Your feedback on this website</h1>
+    <p class="lede mb0">This is an early version of the LuxeLumiere website for you to look over before it is built for real. Your comments help us get it right.</p>
+  </div>
+</section>
+<section class="section">
+  <div class="wrap split wide-left" style="align-items:start">
+    <div class="prose">
+      <h2 class="mt0">How the review works</h2>
+      <ol>
+        <li><strong>Look around.</strong> Open each page using the menu at the top. Try it on your phone as well as a computer if you can.</li>
+        <li><strong>Leave a comment wherever you are.</strong> On every page there is a <strong>Leave feedback</strong> button in the bottom right corner. Click it, type what you think, and press <strong>Send feedback</strong>. We automatically note which page you were on, so you do not need to explain where you are.</li>
+        <li><strong>Choose a type if you like.</strong> You can mark a comment as Design, Wording, Pricing, Images or Other. This is optional.</li>
+        <li><strong>Add your name.</strong> This is optional too, but it helps us know who said what if more than one person is reviewing.</li>
+        <li><strong>Send as many comments as you like.</strong> Small things and big things are all welcome, from a word you would change to a section you would remove.</li>
+      </ol>
+      <h2>Good to know</h2>
+      <ul>
+        <li>Your comments go privately to the person building the website. Other visitors cannot see them.</li>
+        <li>If your comment cannot be sent straight away, it is kept safely on your device and sent the next time you open a page.</li>
+        <li>The pictures are concept illustrations, the prices are provisional, and the contact details, WhatsApp number and social links are placeholders. Do tell us if anything looks wrong.</li>
+        <li>The enquiry form is for show only. Nothing you type into it is sent anywhere.</li>
+      </ul>
+    </div>
+    <aside class="side-panel">
+      <h2>General feedback</h2>
+      <p class="small">Thoughts about the website as a whole? Write them here.</p>
+      <form class="form" id="general-feedback" novalidate>
+        <div><label for="gf-comment">Your comment</label><textarea id="gf-comment" name="comment" required aria-describedby="gf-error"></textarea><p class="field-error" id="gf-error" role="alert"></p></div>
+        <div><label for="gf-type">Type <span class="opt">(optional)</span></label><select id="gf-type" name="type"><option value="">Choose a type</option><option>Design</option><option>Wording</option><option>Pricing</option><option>Images</option><option>Other</option></select></div>
+        <div><label for="gf-name">Your name <span class="opt">(optional)</span></label><input id="gf-name" name="name" autocomplete="name"></div>
+        <div><button class="btn" type="submit" id="gf-send">Send feedback</button></div>
+        <p class="note" id="gf-msg" role="status" aria-live="polite" hidden></p>
+      </form>
+    </aside>
+  </div>
+</section>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  var F = window.LumiereFeedback, form = document.getElementById("general-feedback");
+  if (!F || !form) return;
+  var $ = function (id) { return document.getElementById(id); };
+  $("gf-name").value = F.savedName();
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var comment = $("gf-comment").value.trim(), err = $("gf-error"), msg = $("gf-msg"), btn = $("gf-send");
+    err.textContent = comment ? "" : "Please write a comment before sending.";
+    err.classList.toggle("show", !comment);
+    if (!comment) { $("gf-comment").focus(); return; }
+    btn.disabled = true; btn.textContent = "Sending…";
+    F.send({ comment: comment, type: $("gf-type").value, name: $("gf-name").value, page: "feedback.html", pageTitle: "General feedback" })
+      .then(function (status) { msg.textContent = F.messages[status]; msg.hidden = false; $("gf-comment").value = ""; $("gf-type").value = ""; })
+      .finally(function () { btn.disabled = false; btn.textContent = "Send feedback"; });
+  });
+});
+</script>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <p class="brand mb0"><span class="brand-name"><span>Luxe</span>Lumiere</span><span class="brand-tag">Illuminating life&rsquo;s finest moments</span></p>
+        <p class="mt2">Luxury digital portrait and event displays for celebrations across Greater Manchester, Cheshire, Liverpool and the wider North West.</p>
+        <div class="socials"><a href="#" aria-label="LuxeLumiere on Instagram (link to follow)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r=".8" fill="currentColor"/></svg></a><a href="#" aria-label="LuxeLumiere on Facebook (link to follow)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M14 21v-8h3l.5-3.5H14V7.5c0-1 .5-1.5 1.5-1.5H18V3h-3c-2.8 0-4.5 1.7-4.5 4.5v2H8V13h2.5v8"/></svg></a><a href="#" aria-label="LuxeLumiere on TikTok (link to follow)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M14 3v12.5a3.5 3.5 0 1 1-3.5-3.5"/><path d="M14 3c.5 3 2.5 5 5.5 5"/></svg></a></div>
+      </div>
+      <div>
+        <h2>Explore</h2>
+        <ul><li><a href="about.html">About</a></li><li><a href="services.html">Services</a></li><li><a href="packages.html">Packages</a></li><li><a href="gallery.html">Gallery</a></li><li><a href="how-it-works.html">How it works</a></li><li><a href="faq.html">FAQ</a></li></ul>
+      </div>
+      <div>
+        <h2>Information</h2>
+        <ul><li><a href="terms.html">Terms of hire</a></li><li><a href="privacy.html">Privacy notice</a></li><li><a href="cancellation-refund.html">Cancellation &amp; refunds</a></li><li><a href="feedback.html">Website feedback</a></li></ul>
+      </div>
+      <div>
+        <h2>Get in touch</h2>
+        <ul><li><a href="booking-enquiry.html">Request a Quote</a></li><li><a href="contact.html">Contact us</a></li><li><a class="whatsapp" href="https://wa.me/44XXXXXXXXXX" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 20l1.3-4A8 8 0 1 1 8 18.7z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.5-2-1-1 1c-1 0-2.5-1.5-2.5-2.5l1-1-1-2z"/></svg>WhatsApp</a></li></ul>
+      </div>
+    </div>
+    <div class="footer-base"><span>&copy; LuxeLumiere</span><span>Website concept for client review. Images are concept illustrations.</span></div>
+  </div>
+</footer>
+<script src="assets/js/site.js" defer></script>
+<script src="assets/js/feedback.js" defer></script>
+</body>
+</html>
