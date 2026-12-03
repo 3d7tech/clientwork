@@ -6,11 +6,11 @@ A static, mobile-friendly mock-up of the LuxeLumiere website (folder kept as `lu
 
 ```
 lumiere-events/
-├── index.html               Home (full-bleed hero, how it works, occasion cards, why LuxeLumiere, to-scale screen drawing, packages, set-up reassurance, enquiry CTA)
-├── about.html               Story, approach, the display and its specs, coverage, "Reviews coming soon"
+├── index.html               Home (wide hero image, how it works, six occasion cards, seating-plan image, why LuxeLumiere, to-scale screen drawing, packages, set-up reassurance, enquiry CTA)
+├── about.html               Story, audience, approach, the display and its full specs, coverage, "Reviews coming soon"
 ├── services.html            Occasion rows with images, all services, what every hire includes, add-ons, planners/venues/florists
 ├── packages.html            Classic, Signature, Prestige, comparison table, inclusions, add-ons and extras
-├── gallery.html             Concept images with filter by occasion and a keyboard-friendly lightbox
+├── gallery.html             The two concept images (keyboard-friendly lightbox) and ideas by occasion
 ├── how-it-works.html        Six-step process, venue requirements, content tips
 ├── faq.html                 Grouped questions (native <details>, no JS needed)
 ├── booking-enquiry.html     Enquiry form (mock-up only, sends nothing)
@@ -21,9 +21,9 @@ lumiere-events/
 ├── feedback.html            Plain-English guide to the review, plus a general feedback form
 └── assets/
     ├── css/style.css        All styles (brand colours as CSS variables at the top)
-    ├── js/site.js           Menu, header, scroll fade-ins, gallery filter and lightbox, enquiry form (FORM_ENDPOINT placeholder)
+    ├── js/site.js           Menu, header, scroll fade-ins, gallery lightbox, enquiry form (FORM_ENDPOINT placeholder)
     ├── js/feedback.js       Client feedback widget (FEEDBACK_API placeholder)
-    └── img/*.jpg            Eight AI-generated concept images (max 1600px wide, JPEG ~80), each labelled "Concept illustration"
+    └── img/*.jpg            Two AI-generated concept images (1280px and 1152px wide, progressive JPEG ~72, about 150 KB each), each labelled "Concept illustration"
 ```
 
 The header and footer are repeated in each page, so a navigation change needs making in every `.html` file.
@@ -45,7 +45,7 @@ The header and footer are repeated in each page, so a navigation change needs ma
 | Phone number and email address | `contact.html` ("to be confirmed") | Placeholder (no domain claimed) |
 | Enquiry form endpoint | `FORM_ENDPOINT` at the top of `assets/js/site.js` | Empty: the form only shows an on-page confirmation and sends nothing |
 | Feedback service URL | `FEEDBACK_API` at the top of `assets/js/feedback.js` | Empty: see below |
-| Photographs of real installations | Home, gallery, services, packages and about pages | All images are AI-generated concept art, labelled "Concept illustration". The footer and gallery say real photographs will replace them after the first events |
+| Photographs of real installations | Home and gallery pages | Both images are AI-generated concept art, labelled "Concept illustration". The footer and gallery say real photographs will replace them after the first events |
 | Package prices | `packages.html` (cards and comparison table), home page teaser, booking form dropdown | **Provisional pricing.** Shown as "from" prices: Classic from £199, Signature from £299, Prestige from £399 (typically £399 to £499) |
 | Deposit amount, cancellation periods, refund percentages | `terms.html`, `cancellation-refund.html` (shown as `[X]`, `[Y]`) | Provisional |
 | Venue space and setup time | `how-it-works.html`, `faq.html`, `terms.html` (about 1.2m by 0.8m, about an hour) | Estimate until the floor stand is sourced |
@@ -75,7 +75,18 @@ This follows the same approach as the `raymanhealthcareng/` mock-up.
 
 ## Imagery and the real product
 
-The eight images in `assets/img/` are AI-generated concept art of a slim, black-bezel vertical screen. They are not photographs of real installations, and the display shape varies a little between them. The real product is one 75-inch 4K commercial display (Samsung QM75C) in portrait: 2160 x 3840, 500 nits, anti-glare, ultra-slim black bezel, on a low-profile detachable floor stand, approximately 168cm high x 96cm wide. No manufacturer logo is shown anywhere. The home page has a to-scale SVG drawing of the screen beside a 170cm guest.
+Round 3 (decision of 3 December 2026): the site uses **only two images**, both AI-generated concept art, each with a visible "Concept illustration" label and descriptive alt text:
+
+- `venue-welcome-wide.jpg`: the home page hero (also in the gallery).
+- `seating-plan.jpg`: the home page "One screen, the whole day" section (also in the gallery).
+
+Every other photo and illustration has been removed. Pages that used to carry images now rely on type, spacing, colour (gold, deep green `#173D2F`, burgundy `#5E1A28`) and the to-scale SVG.
+
+The real product is one 75-inch 4K UHD commercial signage display, model LH75QMCEBGCXEN, used in portrait: 3840 x 2160 (2160 x 3840 upright), 500 nits, VA panel, non-glare, charcoal black frame with an even 13.4mm bezel, 1682.3 x 960.4 x 28.5 mm, 33.4 kg, on a low black floor stand: about 168cm high x 96cm wide. No manufacturer name or logo is shown anywhere on the site. The home page has a to-scale SVG drawing (1 unit = 1cm, screen aspect 1682:960) of the screen beside a 170cm guest.
+
+## Audience
+
+Copy is written for families and communities celebrating together, naming West African (Nigerian, Ghanaian), Caribbean, South Asian and East Asian families, and the occasions they celebrate: weddings and traditional engagements, naming ceremonies, milestone birthdays, funerals and memorials, graduations and community awards. Specific customs are named only as examples, and the copy says we ask families how they do things rather than assume.
 
 Motion is limited to gentle fade-ins on scroll, soft hover states and a slow shimmer on the gold rule, all switched off for visitors who prefer reduced motion.
 

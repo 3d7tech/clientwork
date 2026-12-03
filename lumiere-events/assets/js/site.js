@@ -53,23 +53,7 @@ const FORM_ENDPOINT = ""; // PLACEHOLDER: add the real enquiry endpoint during t
     }
   }
 
-  /* Gallery: filter by occasion */
   const gallery = document.querySelector(".gallery");
-  const filterBtns = document.querySelectorAll(".filters button[data-filter]");
-  const status = document.getElementById("gallery-status");
-  filterBtns.forEach(function (btn) {
-    btn.addEventListener("click", function () {
-      const f = btn.getAttribute("data-filter");
-      filterBtns.forEach(function (b) { b.setAttribute("aria-pressed", b === btn ? "true" : "false"); });
-      let shown = 0;
-      gallery.querySelectorAll(".g-item").forEach(function (item) {
-        const match = f === "all" || (item.getAttribute("data-cat") || "").split(" ").indexOf(f) !== -1;
-        item.hidden = !match;
-        if (match) shown++;
-      });
-      if (status) status.textContent = "Showing " + shown + (shown === 1 ? " image" : " images") + (f === "all" ? "" : ": " + btn.textContent.trim());
-    });
-  });
 
   /* Gallery: lightbox with keyboard support (Esc, left and right arrows, Tab stays inside) */
   if (gallery) {
