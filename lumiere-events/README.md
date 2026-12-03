@@ -24,8 +24,6 @@ lumiere-events/
     ├── js/site.js           Menu, header, scroll fade-ins, gallery filter and lightbox, enquiry form (FORM_ENDPOINT placeholder)
     ├── js/feedback.js       Client feedback widget (FEEDBACK_API placeholder)
     └── img/*.jpg            Eight AI-generated concept images (max 1600px wide, JPEG ~80), each labelled "Concept illustration"
-
-review-screenshots/          Home page screenshots for the round 2 pull request (not linked from the site; can be deleted after review)
 ```
 
 The header and footer are repeated in each page, so a navigation change needs making in every `.html` file.
