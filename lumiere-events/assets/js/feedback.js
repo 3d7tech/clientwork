@@ -13,11 +13,12 @@
    window.LumiereFeedback.send({comment, type, name}) is used by feedback.html for general feedback. */
 
 /* ------------------------------------------------------------------
-   PLACEHOLDER: FEEDBACK_API
-   Paste the Cloudflare Worker URL between the quotes, e.g.
-   "https://lumiere-feedback.example.workers.dev". Leave empty until it exists.
+   FEEDBACK_API
+   The Cloudflare Worker luxelumiere-api receives comments at /api/feedback.
+   The URL is absolute so the GitHub Pages preview can use it as well
+   (the Worker allows CORS from both sites).
    ------------------------------------------------------------------ */
-const FEEDBACK_API = "";
+const FEEDBACK_API = "https://luxelumiere.co.uk/api/feedback";
 
 (function () {
   "use strict";

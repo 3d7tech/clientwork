@@ -1,13 +1,15 @@
 /* LuxeLumiere: website mock-up scripts (no libraries, no build step). */
 
 /* ------------------------------------------------------------------
-   PLACEHOLDER: FORM_ENDPOINT
-   Where the booking enquiry form will send its data in the real build
-   (for example a form service or a small serverless function).
-   While this is an empty string the form sends nothing anywhere: it only
-   checks the fields and shows a confirmation message on the page.
+   FORM_ENDPOINT
+   Where the booking enquiry form sends its data: the Cloudflare Worker
+   luxelumiere-api, which emails each enquiry to the owner.
+   The URL is absolute so the GitHub Pages preview can use it as well
+   (the Worker allows CORS from both sites).
+   If this is ever set to an empty string, the form sends nothing and
+   only shows the on-page confirmation.
    ------------------------------------------------------------------ */
-const FORM_ENDPOINT = ""; // PLACEHOLDER: add the real enquiry endpoint during the build
+const FORM_ENDPOINT = "https://luxelumiere.co.uk/api/enquiry";
 
 (function () {
   "use strict";
@@ -129,7 +131,7 @@ const FORM_ENDPOINT = ""; // PLACEHOLDER: add the real enquiry endpoint during t
     });
   }
 
-  /* Booking enquiry form (mock-up only) */
+  /* Booking enquiry form */
   const form = document.getElementById("enquiry-form");
   if (!form) return;
 
@@ -198,7 +200,7 @@ const FORM_ENDPOINT = ""; // PLACEHOLDER: add the real enquiry endpoint during t
       confirm.focus();
     };
 
-    if (!FORM_ENDPOINT) { done(); return; } // mock-up: nothing is sent
+    if (!FORM_ENDPOINT) { done(); return; } // no endpoint set: nothing is sent
 
     fetch(FORM_ENDPOINT, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) })
       .then(function (r) { if (!r.ok) throw new Error(r.status); done(); })
